@@ -278,8 +278,17 @@ async function refreshAccess(){
   }finally{refreshingAccess=false;}
 }
 window.setInterval(()=>{if(!document.hidden)void refreshAccess();},60000);
-window.addEventListener('focus',()=>void refreshAccess());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshAccess();});
+let lastForegroundRefresh = -Infinity;
+function refreshAccessOnForeground(){
+  if(document.hidden || !activeAdminApiAccount || !window.AdminShell.session?.access)return;
+  const now = performance.now();
+  // Browsers can deliver focus and visibility events for the same return.
+  if(now-lastForegroundRefresh<250)return;
+  lastForegroundRefresh=now;
+  void refreshAccess();
+}
+window.addEventListener('focus',refreshAccessOnForeground);
+document.addEventListener('visibilitychange',refreshAccessOnForeground);
 window.addEventListener('admin-access-recheck',()=>void refreshAccess());
 
 async function restoreAccount(account) {

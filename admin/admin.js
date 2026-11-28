@@ -56,7 +56,7 @@
   }
   window.addEventListener('admin-google-sync-ready',()=>{if(currentView()==='calendar')void loadGoogleSyncStatus();});
   // This polls status only; Google synchronization is exclusively server-scheduled.
-  window.setInterval?.(()=>{if(currentView()==='calendar'&&!document.hidden)void loadGoogleSyncStatus();},60000);
+  window.setInterval?.(()=>{if(currentView()==='calendar'&&!document.hidden)void loadGoogleSyncStatus();},5*60*1000);
   async function googleSyncAction(apply=false) {
     if(googleSync.busy||googleSync.statusBusy||sharedCalendar.busy||sharedCalendar.dirty)return;
     if(apply && (!googleSync.review?.canApply || !window.confirm('Apply the reviewed safe Google Calendar updates to the preview website? Conflicts and uncertain removals will not be applied.')))return;
@@ -1002,7 +1002,13 @@
     menuButton.setAttribute('aria-expanded', 'false');
     menuButton.setAttribute('aria-label', 'Open administration menu');
   });
-  window.addEventListener('hashchange', () => render());
+  let previousView = currentView();
+  window.addEventListener('hashchange', () => {
+    const view = currentView();
+    if (view === 'calendar' && previousView !== view) void loadGoogleSyncStatus();
+    previousView = view;
+    render();
+  });
   window.addEventListener('admin-feedback-ready',()=>{if(currentView()==='feedback')render();});
   root.addEventListener('click', event => {
     const go = event.target.closest('[data-go]');
