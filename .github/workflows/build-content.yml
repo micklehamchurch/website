@@ -195,6 +195,9 @@ on:
       - 'scripts/package-public-site.cjs'
       - 'scripts/public-site-files.txt'
       - 'scripts/public-site-seo.cjs'
+      - 'scripts/pages-target.cjs'
+      - 'admin/image-preview.js'
+      - 'admin/image-preview-api.mjs'
       - 'scripts/public-site-404.html.txt'
       - 'build-policy-sitemap.cjs'
   workflow_dispatch:
