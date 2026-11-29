@@ -250,9 +250,16 @@ jobs:
         env:
           PUBLIC_PAGES_ORIGIN: ${{ vars.PUBLIC_PAGES_ORIGIN }}
           GH_TOKEN: ${{ github.token }}
+          PREPARE_ONLY: ${{ inputs.prepare_only }}
         run: |
           node scripts/pages-target.cjs >> "$GITHUB_OUTPUT"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type')" = workflow
+          pages_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type')
+          if [ "$PREPARE_ONLY" = true ] && [ "$pages_type" = legacy ]; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.source.branch')" = Dev
+            test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.source.path')" = /
+          else
+            test "$pages_type" = workflow
+          fi
           configured_domain=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.cname // ""')
           if [ "${PUBLIC_PAGES_ORIGIN:-https://micklehamchurch.github.io}" = https://mickleham.church ]; then
             test "$configured_domain" = mickleham.church
