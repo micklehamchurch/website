@@ -27,7 +27,12 @@ test('Option D coordinates the drawer, policies and search with the measured hea
 test('the steady desktop header release refreshes changed header asset cache keys', () => {
   const styleVersion = '20261116-short-laptop-1';
   assert(read('site.js').includes('header-navigation.css?navigation=20261116-wrapped-header-1'));
-  assert(read('build-typography-preview.js').includes("header: '" + styleVersion + "'"));
+  const { versionSiteScript } = require('../public-script-version');
+  const query = new URL(versionSiteScript('site.js','calendar.html'),'https://fixture.invalid').searchParams;
+  assert.equal(query.get('header'),styleVersion);
+  assert.equal(query.get('gallery'),'20261009-v1');
+  assert.equal(query.get('headerPhoto'),'20261024-4');
+  assert(read('build-typography-preview.js').includes('versionSiteScript(url, page)'));
   const version = '20261108-header-social-1';
   assert(read('site.js').includes('responsive-navigation.js?v=' + version));
   assert(read('site.js').includes('public-header.js?v=20261121-stable-startup-1'));

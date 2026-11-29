@@ -83,7 +83,7 @@ function build(siteRoot = root) {
       const years = [...new Set(items.map(r=>r.date.slice(0,4)))];
       return `<section class="pews-archive-section ${className}" aria-label="${title}"><h3>${title}</h3>${years.map(year=>{
         const group = items.filter(r=>r.date.startsWith(year));
-        return `<details class="pews-year" ${record.date.startsWith(year)?'open':''}><summary aria-label="${year} — ${group.length} ${group.length===1?'edition':'editions'}">${year}<span>${group.length} ${group.length===1?'edition':'editions'}</span></summary><ul>${group.map(r=>`<li><a href="${online?`pews-news/${r.date}.html`:esc(r.pdf)}" ${r.date===record.date?'aria-current="page"':''}>${esc(model.dateLabel(r).replace(/^[^,]+, /,''))}${online?'':' <small>PDF</small>'}</a></li>`).join('')}</ul></details>`;
+        return `<details class="pews-year" ${record.date.startsWith(year)?'open':''}><summary>${year}<span>${group.length} ${group.length===1?'edition':'editions'}</span></summary><ul>${group.map(r=>`<li><a href="${online?`pews-news/${r.date}.html`:esc(r.pdf)}" ${r.date===record.date?'aria-current="page"':''}>${esc(model.dateLabel(r).replace(/^[^,]+, /,''))}${online?'':' <small>PDF</small>'}</a></li>`).join('')}</ul></details>`;
       }).join('')}</section>`;
     }
     const archive = archiveGroup(records.filter(r=>editions.has(r.date)), 'Online Editions', 'pews-online-archive', true)

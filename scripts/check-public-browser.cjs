@@ -20,7 +20,7 @@ const mime = {
   '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg',
   '.webp': 'image/webp', '.png': 'image/png', '.pdf': 'application/pdf',
 };
-const mount = '/website/';
+const mount = process.env.PUBLIC_BROWSER_BASE_PATH || '/website/';
 const server = http.createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
@@ -70,10 +70,10 @@ async function checkHome(page, width) {
   assert.deepEqual((await cards.locator('h3').allTextContents()).map(text => text.replace('▶', '').trim()),
     ['Latest Service', 'Pews News', 'Parish Magazine', 'Remembrance Sunday']);
   assert.deepEqual(await hrefs(cards.locator('.parish-card-media')), [
-    'https://www.youtube.com/watch?v=bRESCDlUiy0', 'pews-news/2026-11-15.html',
+    'https://www.youtube.com/watch?v=' + JSON.parse(require('node:fs').readFileSync(path.join(__dirname, '..', 'sunday-service.json'),'utf8')).video.id, 'pews-news/2026-11-29.html',
     'parish-magazine.html#edition-2026-11', 'news/we-will-remember-them.html',
   ]);
-  await expect(cards.nth(1).locator('img')).toHaveAttribute('src', /pews-lights-tabletop-2026-11-15-640\.webp$/);
+  await expect(cards.nth(1).locator('img')).toHaveAttribute('src', /pews-advent-2026-11-29-640\.webp$/);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'Homepage horizontal overflow');
   const headingFits = await cards.last().locator('h3').evaluate(heading =>
     heading.getBoundingClientRect().right <= heading.parentElement.getBoundingClientRect().right

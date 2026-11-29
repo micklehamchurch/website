@@ -37,6 +37,18 @@ test('exact origin checks, preflight and disabled config do not call upstream', 
   assert.equal((await s.request(undefined, undefined, 'POST')).status, 405);
   delete s.env.API_BIBLE_KEY; assert.equal((await s.request()).status, 503); assert.equal(s.calls(), 0);
 });
+
+test('production apex is allowed exactly and an explicit origin setting remains authoritative', async () => {
+  const s = setup();
+  assert.equal((await s.request(undefined, 'https://mickleham.church')).status, 200);
+  for (const origin of ['http://mickleham.church', 'https://mickleham.church.evil.invalid', 'https://www.mickleham.church']) {
+    assert.equal((await s.request(undefined, origin)).status, 403);
+  }
+  s.env.API_BIBLE_ALLOWED_ORIGINS = 'https://micklehamchurch.github.io';
+  assert.equal((await s.request(undefined, 'https://mickleham.church')).status, 403);
+  assert.equal((await s.request()).status, 200);
+  assert.equal(s.calls(), 1);
+});
 test('durable rolling budget fails closed, including across handler restarts', async () => {
   const state = emptyState(); state.days['2026-10-16'] = 4500;
   const s = setup({ state }); assert.equal((await s.request()).status, 429); assert.equal(s.calls(), 0);

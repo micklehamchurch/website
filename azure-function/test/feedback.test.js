@@ -11,6 +11,32 @@ function fixture(){let data=empty(),clock=Date.parse('2026-10-18T12:00Z'),queue=
 async function enable(f,mode='pcc'){assert.equal((await f.call('rotate-code',{admin:true,body:{code:'test-only-review-code-not-live'}})).status,200);assert.equal((await f.call('settings',{admin:true,body:{mode}})).status,200);}
 async function join(f,name='Sandra'){const r=await f.call('access',{body:{name,code:'test-only-review-code-not-live'}});assert.equal(r.status,200);return r.jsonBody.token;}
 async function topic(f,token,body='Could we include more information about the organ?'){const r=await f.call('create',{token,body:{body,page:context}});assert.equal(r.status,201);return r.jsonBody.id;}
+
+test('production root feedback preserves legacy records and page filters across both base paths',async()=>{
+ const f=fixture();await enable(f,'public');
+ const old=await f.call('create',{body:{body:'Legacy synthetic feedback',page:context}});
+ assert.equal(old.status,201);
+ const before=f.read().topics[0];
+ const page={title:'Our History',path:'/our-history.html',canonicalPath:'/our-history.html'};
+ const next=await f.call('create',{origin:'https://mickleham.church',body:{body:'Production synthetic feedback',page}});
+ assert.equal(next.status,201);
+ for(const path of ['/our-history.html','/website/our-history.html']){
+  const listed=await f.call('topics',{admin:true,query:{page:path}});
+  assert.equal(listed.status,200);assert.equal(listed.jsonBody.topics.length,2);
+ }
+ assert.deepEqual(f.read().topics[0],before);
+});
+
+test('production feedback rejects foreign origins and unsafe root paths before storing records',async()=>{
+ const f=fixture();await enable(f,'public');
+ for(const origin of ['https://mickleham.church.evil.invalid','http://mickleham.church','https://evil.invalid']){
+  assert.equal((await f.call('create',{origin,body:{body:'Synthetic feedback',page:context}})).status,403);
+ }
+ for(const path of ['//evil.invalid/','/../private','/%2e%2e/private','https://evil.invalid/','/admin?token=fixture']){
+  assert.equal((await f.call('create',{origin:'https://mickleham.church',body:{body:'Synthetic feedback',page:{title:'Fixture',path,canonicalPath:path}}})).status,400);
+ }
+ assert.equal(f.read().topics.length,0);
+});
 test('Off is default, hides feedback, preserves discussions, and Admin keeps access',async()=>{const f=fixture();assert.equal((await f.call('config')).jsonBody.mode,'off');assert.equal((await f.call('topics')).status,403);await enable(f);const token=await join(f),id=await topic(f,token);await f.call('settings',{admin:true,body:{mode:'off'}});assert.equal((await f.call('topic',{token,query:{id}})).status,403);assert.equal((await f.call('topic',{admin:true,query:{id}})).status,200);assert.equal(f.read().topics.length,1);});
 test('PCC access stores only a salted verifier and session digest, with expiry and rotation',async()=>{const f=fixture();await enable(f);const token=await join(f);const saved=JSON.stringify(f.read());assert(!saved.includes('test-only-review-code-not-live'));assert(!saved.includes(token));assert.equal((await f.call('topics',{token})).status,200);await f.call('rotate-code',{admin:true,body:{code:'another-test-only-review-code'}});assert.equal((await f.call('topics',{token})).status,401);const other=fixture();await enable(other);const expiring=await join(other);other.advance(SESSION_MS+1);assert.equal((await other.call('topics',{token:expiring})).status,401);});
 test('repeated wrong codes are durably limited, including concurrent requests',async()=>{const f=fixture();await enable(f);const attempts=await Promise.all(Array.from({length:12},()=>f.call('access',{body:{name:'Tim',code:'wrong-review-code'}})));assert.equal(attempts.filter(r=>r.status===401).length,10);assert.equal(attempts.filter(r=>r.status===429).length,2);f.advance(5*60000);assert.equal((await f.call('access',{body:{name:'Tim',code:'wrong-review-code'}})).status,401);});

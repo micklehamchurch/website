@@ -2,6 +2,7 @@ const { createAccessPolicy } = require('./access-policy');
 const { readGithubConfiguration, createInstallationClient, EXPECTED_TARGET } = require('./github-status');
 const { validateContacts, MAX_CONTACTS_BYTES } = require('./contacts-model');
 const photos = require('./contacts-photos');
+const { previewQuery, readPreview } = require('./admin-image-preview');
 const { isDeepStrictEqual } = require('node:util');
 
 const CONTACTS_PATH = '_content/contacts.json';
@@ -48,7 +49,8 @@ function createContactsHandler({ env = process.env, readConfiguration = readGith
     const denied = await createAccessPolicy({env}).requireAccess(request, 'contacts');
     if (denied) return denied;
     if (!['GET', 'PUT'].includes(request.method)) return failure(405, 'method-not-allowed');
-    if (request.query && [...request.query.keys()].length) return failure(400, 'invalid-contacts-request');
+    const preview = previewQuery(request, 'contacts');
+    if (preview === false) return failure(400, 'invalid-contacts-request');
     let body;
     if (request.method === 'PUT') {
       try {
@@ -59,15 +61,20 @@ function createContactsHandler({ env = process.env, readConfiguration = readGith
         if (body.uploads !== undefined && body.headSha === undefined) throw new SyntaxError();
       } catch (error) { return failure(error instanceof RangeError ? 413 : 400, error instanceof RangeError ? 'contacts-too-large' : 'invalid-contacts'); }
     }
-    let configuration, current, directory, headSha;
+    let configuration, current, directory, headSha, reader;
     try {
       configuration = readConfiguration(env);
-      const client = await createClient(configuration, 'read');
-      headSha = (await client.rest.git.getRef({ owner: EXPECTED_TARGET.owner, repo: EXPECTED_TARGET.repository, ref: 'heads/Dev' })).data.object.sha; if (!shaValid(headSha)) throw Error();
-      current = await readFile(client, CONTACTS_PATH, MAX_CONTACTS_BYTES, headSha);
+      reader = await createClient(configuration, 'read');
+      headSha = (await reader.rest.git.getRef({ owner: EXPECTED_TARGET.owner, repo: EXPECTED_TARGET.repository, ref: 'heads/Dev' })).data.object.sha; if (!shaValid(headSha)) throw Error();
+      current = await readFile(reader, CONTACTS_PATH, MAX_CONTACTS_BYTES, headSha);
       directory = JSON.parse(current.text);
       validateContacts(directory);
     } catch { return failure(502, 'contacts-repository-unavailable'); }
+    if (preview) {
+      const paths = [...directory.contacts, ...directory.pccMembers].flatMap(record => record.photo?.variants?.map(variant => variant.src) || []);
+      const target = { owner: EXPECTED_TARGET.owner, repo: EXPECTED_TARGET.repository };
+      return readPreview({ reader, target, preview, head: headSha, paths, failure });
+    }
     if (request.method === 'GET') {
       return response(200, { ok: true, sha: current.sha, headSha, contacts: directory });
     }

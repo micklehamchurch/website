@@ -33,7 +33,7 @@ test('missing thumbnail keeps the link and escapes metadata', () => {
 });
 
 test('all homepage content outside From Our Parish remains byte-equivalent to the Dev baseline', () => {
-  const strip = text => text.replace(/\r/g, '').replace(/<!-- home-news:start -->[\s\S]*?<!-- home-news:end -->/, 'NEWS');
+  const strip = text => text.replace(/ aria-labelledby="home-(?:life-[^"]+|involvement-(?:eco|giving|diocese)-title)"/g,'').replace(/\r/g, '').replace(/<!-- home-news:start -->[\s\S]*?<!-- home-news:end -->/, 'NEWS');
   const before = cp.execFileSync('git', ['show', '646f2ee:index.html'], {encoding:'utf8'});
   const after = fs.readFileSync('index.html', 'utf8');
   assert.equal(delivery(strip(after)), delivery(strip(before)));

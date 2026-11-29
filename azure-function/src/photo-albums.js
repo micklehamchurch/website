@@ -2,6 +2,7 @@ const {createAccessPolicy} = require('./access-policy');
 const {readGithubConfiguration,createInstallationClient,EXPECTED_TARGET} = require('./github-status');
 const {readJson} = require('./news-publishing');
 const model = require('./photo-albums-model');
+const { previewQuery, readPreview } = require('./admin-image-preview');
 const PATH = 'parish-albums.json';
 const target = Object.freeze({owner:EXPECTED_TARGET.owner,repo:EXPECTED_TARGET.repository});
 const response = (status,jsonBody)=>({status,headers:{'Cache-Control':'no-store',Pragma:'no-cache'},jsonBody});
@@ -10,7 +11,8 @@ function createPhotoAlbumsHandler({env=process.env,readConfiguration=readGithubC
   return async request=>{
     const denied=await createAccessPolicy({env}).requireAccess(request,'photo_albums'); if(denied)return denied;
     if(!['GET','POST'].includes(request.method))return failure(405,'method-not-allowed');
-    if(request.query && [...request.query.keys()].length)return failure(400,'invalid-album-request');
+    const preview = previewQuery(request, 'albums');
+    if (preview === false) return failure(400,'invalid-album-request');
     let body;
     if(request.method==='POST')try{body=await readJson(request,model.MAX_BODY);model.validateRequest(body);}catch(e){return failure(e instanceof RangeError || e.message==='album-too-large'?413:400,['album-too-large','album-unsupported-format','album-invalid-image','album-consent-required'].includes(e.message)?e.message:'invalid-album-request');}
     let configuration,reader,headSha,current;
@@ -23,6 +25,10 @@ function createPhotoAlbumsHandler({env=process.env,readConfiguration=readGithubC
       const bytes=Buffer.from(file.content,'base64');if(bytes.length>model.MAX_METADATA)throw Error();
       current={sha:file.sha,data:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))};model.validateExisting(current.data);
     }catch{return failure(502,'album-repository-unavailable');}
+    if (preview) {
+      const paths = current.data.albums.flatMap(album => album.photos.flatMap(photo => photo.variants.map(variant => variant.src)));
+      return readPreview({ reader, target, preview, head: headSha, paths, failure });
+    }
     if(request.method==='GET')return response(200,{ok:true,uploadMode:'serial-receipt-v1',sha:current.sha,headSha,albums:current.data.albums});
     // Content builds advance Dev without changing albums. Use their latest tree;
     // the metadata SHA still prevents overwriting another editor's album changes.

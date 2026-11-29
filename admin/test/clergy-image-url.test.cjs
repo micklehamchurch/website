@@ -2,8 +2,10 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const imageURL=require('../clergy-image-url');
 const src='assets/images/clergy/uploads/be320caa-72a8-4b2c-9f57-cd99fffc1b00-1600.jpg',sha='a'.repeat(40);
 test('saved uploaded portraits and thumbnails use the committed version before Pages deployment',()=>{
-  assert.equal(imageURL(src,sha),`https://raw.githubusercontent.com/micklehamchurch/website/${sha}/${src}`);
-  assert.equal(imageURL(src.replace('-1600','-360'),sha),`https://raw.githubusercontent.com/micklehamchurch/website/${sha}/${src.replace('-1600','-360')}`);
+  assert.ok(imageURL(src,sha).startsWith('data:image/gif;'));
+  assert.ok(imageURL(src,sha).endsWith(`#church-preview/archive/${sha}/${encodeURIComponent(src)}`));
+  const thumbnail=src.replace('-1600','-360');
+  assert.ok(imageURL(thumbnail,sha).endsWith(`#church-preview/archive/${sha}/${encodeURIComponent(thumbnail)}`));
   assert.notEqual(imageURL(src,sha),imageURL(src,'b'.repeat(40)));
 });
 test('existing parish photographs retain their Pages paths; no untrusted revision enters a raw URL',()=>{

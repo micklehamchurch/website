@@ -1,5 +1,6 @@
 import { ADMIN_API_HEALTH_URL } from './auth-config.mjs';
 import { acquireAdminApiToken } from './auth-tokens.mjs';
+import { createImagePreview } from './image-preview-api.mjs';
 
 export const CONTACTS_URL = new URL('contacts', ADMIN_API_HEALTH_URL).href;
 export const contactsMessages = Object.freeze({
@@ -55,7 +56,7 @@ export function createContactsApi({ getToken, fetchImpl = fetch }) {
     } catch { return { ok: false, category: 'network-failure' }; }
     finally { clearTimeout(timeout); busy = false; }
   }
-  return Object.freeze({ load: () => request('GET'), publish: payload => request('PUT', payload), message: contactsMessage });
+  return Object.freeze({ load: () => request('GET'), publish: payload => request('PUT', payload), preview: createImagePreview({url:CONTACTS_URL,getToken,fetchImpl}), message: contactsMessage });
 }
 export function attachContactsApi(msal, getAccount, fetchImpl = fetch) {
   // Only scoped operations are exposed to the classic editor; tokens stay in

@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
+const seo = require('./public-site-seo.cjs');
 
 const root = path.resolve(__dirname, '..');
 const allowlistFile = path.join(__dirname, 'public-site-files.txt');
@@ -34,7 +35,7 @@ function allowedPath(file) {
     && !parts.some(part => part.startsWith('.') || part.startsWith('_'))
     && (parts.length === 1 || allowedRoots.has(parts[0]))
     && !/(?:^|\/)(?:test|tests|fixtures|internal|originals|source|sources)(?:\/|$)|(?:^|\/)(?:package(?:-lock)?\.json|local\.settings\.json|admin-identities\.json|[^/]+\.test\.[^/]+|build-[^/]+|preview\.js)$/i.test(file)
-    && (/\.(?:html|css|js|mjs|json|xml|ics|svg|ico|jpe?g|png|webp|avif|woff2?|ttf|pdf|docx|mp4)$/i.test(file) || approvedNotices.has(file));
+    && (/\.(?:html|css|js|mjs|json|xml|ics|svg|ico|jpe?g|png|webp|avif|woff2?|ttf|pdf|docx|mp4)$/i.test(file) || file === 'robots.txt' || approvedNotices.has(file));
 }
 
 function requireFile(directory, file) {
@@ -207,6 +208,11 @@ function publishedFiles(files) {
     }
     const source = read('_content/publications.json').publications;
     const approved = source.filter(record => record.published === true);
+    if (fs.existsSync(path.join(root, '_content/pews-news-images.json'))) {
+      for (const images of Object.values(read('_content/pews-news-images.json'))) {
+        for (const image of Object.values(images)) if (typeof image.src === 'string') files.delete(image.src);
+      }
+    }
     const approvedPDFs = new Set(approved.map(record => record.pdf));
     for (const record of approved) {
       if (!publicationPDF.test(record.pdf)) fail('Invalid approved publication path', 'publications-data.json');
@@ -216,15 +222,28 @@ function publishedFiles(files) {
       if (fs.existsSync(path.join(root, edition))) {
         requireFile(root, edition);
         files.add('pews-news/' + record.date + '.html');
+        const cataloguePath = path.join(root, '_content/pews-news-images.json');
+        if (fs.existsSync(cataloguePath)) {
+          const images = read('_content/pews-news-images.json')[record.date] || {};
+          for (const image of Object.values(images)) {
+            if (!/^assets\/images\/pews-news\/[a-zA-Z0-9/_-]+\.(?:jpg|jpeg|png|webp|svg)$/.test(image.src || '')) fail('Invalid approved edition image path', edition);
+            files.add(image.src);
+          }
+        }
       }
     }
     include(source, approved, record => [record.pdf], publicationPDF);
     if (files.has('parish-magazine.html')) {
       // Keep the curated archive's existing downloads alongside the general publications feed.
-      for (const { pdf } of read('_content/parish-magazine.json').editions) {
+      for (const { pdf, images, sheets } of read('_content/parish-magazine.json').editions) {
         if (typeof pdf !== 'string' || !pdf.startsWith('assets/documents/news/parish-magazine/') ||
             !(publicationPDF.test(pdf) || pdf === novemberMagazine)) fail('Invalid public Magazine PDF path', 'parish-magazine.html');
         files.add(pdf);
+        if (images !== undefined) {
+          if (!/^assets\/images\/parish-magazine\/\d{4}-\d{2}(?:-\d{2})?$/.test(images) || !Number.isSafeInteger(sheets) || sheets < 1 || sheets > 100) fail('Invalid approved Magazine image set', 'parish-magazine.html');
+          files.add(images + '/cover.jpg');
+          for (let sheet = 1; sheet <= sheets; sheet++) files.add(images + '/sheet-' + String(sheet).padStart(2, '0') + '.jpg');
+        }
       }
     }
     publicPublications = body => {
@@ -269,11 +288,15 @@ function buildInventory(origin, basePath) {
     publicAlbums = JSON.stringify({ albums: published }, null, 2) + '\n';
   }
   if (new Set([...files].map(file => file.toLowerCase())).size !== files.size) fail('Conflicting public paths');
+  const pages = [...files].filter(file => file.endsWith('.html') && file !== '404.html')
+    .filter(file => seo.indexable(file, fs.readFileSync(requireFile(root, file), 'utf8')));
   const restricted = restrictedStrings();
   return [...files].sort().map(file => {
     if (!allowedPath(file)) fail('Forbidden allowlist path', file);
     const source = file === '404.html' ? 'scripts/public-site-404.html.txt' : file;
-    let bytes = fs.readFileSync(requireFile(root, source));
+    let bytes = file === 'robots.txt' ? Buffer.from(seo.robots(origin, basePath))
+      : file === 'sitemap.xml' ? Buffer.from(seo.sitemap(pages, origin, basePath))
+      : fs.readFileSync(requireFile(root, source));
     if (textFile.test(file)) {
       let body = bytes.toString('utf8');
       if (file !== 'calendar.ics') body = body.replace(/\r\n/g, '\n');
@@ -286,6 +309,7 @@ function buildInventory(origin, basePath) {
       if (file === '404.html') {
         body = body.replace('href="index.html"', 'href="' + basePath + '"');
       }
+      if (file.endsWith('.html')) body = seo.htmlMetadata(body, file, origin, basePath);
       bytes = Buffer.from(body);
       if (credentialPatterns.some(pattern => pattern.test(body)) || restricted.some(value => body.includes(value))) fail('Restricted text detected', file);
       if (file.endsWith('.json')) {

@@ -28,7 +28,7 @@ export function createFeedbackClient({admin=false,getToken=()=>session()?.token,
  }};
 }
 export function currentFeedbackPage(){
- const base=new URL('.',document.querySelector('script[src*="site.js"]')?.src||new URL('/website/',location.href).href),canonical=document.querySelector('link[rel=canonical]');
+ const base=new URL('.',document.querySelector('script[src*="site.js"]')?.src||new URL('.',import.meta.url).href),canonical=document.querySelector('link[rel=canonical]');
  const safePath=value=>{const path=new URL(value,location.href).pathname;return path.startsWith(base.pathname)?path:base.pathname+path.replace(/^\//,'');};
  return {title:(document.querySelector('main h1')?.textContent||document.title).trim().slice(0,200),path:safePath(location.href),canonicalPath:safePath(canonical?.href||location.href)};
 }

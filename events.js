@@ -69,7 +69,7 @@ function renderUpcomingPreview(items, container, timeZone) {
 
 function eventButton(event) {
   const date = formatDate(event.start, { weekday: 'long', day: 'numeric', month: 'long' });
-  return `<button class="calendar-event-button" type="button" data-event-id="${escapeHTML(event.id)}" aria-label="${escapeHTML(`${event.title}, ${date}, ${event.allDay ? 'All day' : event.start.slice(11, 16)}`)}"><time>${escapeHTML(event.allDay ? 'All day' : event.start.slice(11, 16))}</time><span>${escapeHTML(event.title)}</span></button>`;
+  return `<button class="calendar-event-button" type="button" data-event-id="${escapeHTML(event.id)}" aria-label="${escapeHTML(`${event.allDay ? 'All day' : event.start.slice(11, 16)} ${event.title}, ${date}`)}"><time>${escapeHTML(event.allDay ? 'All day' : event.start.slice(11, 16))}</time> <span>${escapeHTML(event.title)}</span></button>`;
 }
 
 function renderMonth(year, month, items, grid, agenda, status, bounds, timeZone) {
@@ -88,34 +88,44 @@ function renderMonth(year, month, items, grid, agenda, status, bounds, timeZone)
 
   grid.replaceChildren();
   const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const headingRow = document.createElement('div');
+  headingRow.setAttribute('role', 'row');
+  headingRow.className = 'calendar-week';
+  grid.append(headingRow);
   weekdays.forEach(day => {
     const heading = document.createElement('div');
     heading.className = 'calendar-weekday';
     heading.setAttribute('role', 'columnheader');
     heading.textContent = day;
-    grid.append(heading);
+    headingRow.append(heading);
   });
 
   const cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+  let week;
   for (let index = 0; index < cellCount; index += 1) {
+    if (index % 7 === 0) {
+      week = document.createElement('div');
+      week.setAttribute('role', 'row');
+      week.className = 'calendar-week';
+      grid.append(week);
+    }
     const dayNumber = index - firstWeekday + 1;
     if (dayNumber < 1 || dayNumber > daysInMonth) {
       const empty = document.createElement('div');
       empty.className = 'calendar-day calendar-day-empty';
-      empty.setAttribute('role', 'presentation');
-      grid.append(empty);
+      empty.setAttribute('role', 'cell');
+      week.append(empty);
       continue;
     }
     const day = new Date(Date.UTC(year, month, dayNumber));
     const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNumber).padStart(2, '0')}`;
     const cell = document.createElement('div');
     cell.className = `calendar-day${iso === today ? ' is-today' : ''}`;
-    cell.setAttribute('role', 'gridcell');
-    cell.setAttribute('aria-label', formatDate(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    cell.setAttribute('role', 'cell');
     const number = document.createElement('time');
     number.className = 'calendar-day-number';
     number.dateTime = iso;
-    if (iso === today) { number.setAttribute('aria-current', 'date'); cell.setAttribute('aria-label', cell.getAttribute('aria-label') + ', today'); }
+    if (iso === today) { number.setAttribute('aria-current', 'date'); number.setAttribute('aria-label', formatDate(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', today'); }
     number.textContent = String(dayNumber);
     cell.append(number);
     (byDate.get(iso) || []).forEach(event => {
@@ -123,7 +133,7 @@ function renderMonth(year, month, items, grid, agenda, status, bounds, timeZone)
       item.innerHTML = eventButton(event);
       cell.append(item.firstElementChild);
     });
-    grid.append(cell);
+    week.append(cell);
   }
 
   agenda.replaceChildren();

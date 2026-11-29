@@ -3,7 +3,7 @@ const read=f=>require('./helpers/header-opening-area-snapshot.cjs')(fs.readFileS
 test('each complete card is one native anchor with original contents, destination and external behaviour',()=>{
 
  const block=read('index.html').match(/<section class="home-involvement"[\s\S]*?<\/section>/)[0],cards=[...block.matchAll(/<a class="home-involvement-card" ([^>]+)>([\s\S]*?)<\/a>/g)];assert.equal(cards.length,3);assert.equal((block.match(/<a /g)||[]).length,3);
- assert.deepEqual(cards.map(x=>x[1].match(/href="([^"]+)"/)[1]),['eco-church.html','give.html','https://www.cofeguildford.org.uk/']);for(const c of cards){assert(!/<a |<button|tabindex=|onclick=/.test(c[2]));assert(c[2].includes('class="home-involvement-cta"'));assert.match(c[2],/<h3\b[^>]*>[^<]+<\/h3>/); const label=c[1].match(/aria-labelledby="([^"]+)"/); assert(label); assert(c[2].includes('id="'+label[1]+'"'));}
+ assert.deepEqual(cards.map(x=>x[1].match(/href="([^"]+)"/)[1]),['eco-church.html','give.html','https://www.cofeguildford.org.uk/']);for(const c of cards){assert(!/<a |<button|tabindex=|onclick=/.test(c[2]));assert(c[2].includes('class="home-involvement-cta"'));assert.match(c[2],/<h3\b[^>]*>[^<]+<\/h3>/); assert(!/aria-label(?:ledby)?=/.test(c[1]), 'Native anchor name includes all visible card text');}
  assert(cards[2][1].includes('target="_blank" rel="noopener noreferrer"'));
 });
 test('every visual declaration is unchanged; only the CTA selectors move from anchor to identical-looking span',()=>{

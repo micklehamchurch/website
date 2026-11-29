@@ -1,0 +1,71 @@
+name: Restore verified public Pages artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful Dev content build run ID
+        required: true
+      manifest_sha256:
+        description: Independently recorded SHA-256 of the approved public inventory
+        required: true
+
+permissions: {}
+concurrency:
+  group: dev-content-build
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    if: github.repository == 'micklehamchurch/website' && github.ref == 'refs/heads/Dev' && vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve and verify the approved recovery artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+          PUBLIC_PAGES_ORIGIN: ${{ vars.PUBLIC_PAGES_ORIGIN }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$MANIFEST_SHA256" =~ ^[0-9a-fA-F]{64}$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type')" = workflow
+          configured_domain=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.cname // ""')
+          if [ "${PUBLIC_PAGES_ORIGIN:-https://micklehamchurch.github.io}" = https://mickleham.church ]; then
+            test "$configured_domain" = mickleham.church
+          else
+            test -z "$configured_domain"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '[.path, .head_branch, .conclusion] | @tsv' |
+            grep -Fx $'.github/workflows/build-content.yml\tDev\tsuccess'
+          gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name public-pages-recovery --dir "$RUNNER_TEMP/recovery"
+          node scripts/pages-target.cjs > "$RUNNER_TEMP/target"
+          source "$RUNNER_TEMP/target"
+          node scripts/verify-public-recovery.cjs "$RUNNER_TEMP/recovery/public-site" "$RUNNER_TEMP/recovery/public-site.json" "$MANIFEST_SHA256" "$origin" "$base"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/recovery/public-site
+      - name: Confirm recovery artifact registration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -q '[0-9]'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'GitHub Pages artifact did not register in time'
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment

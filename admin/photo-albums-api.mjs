@@ -1,5 +1,6 @@
 import { ADMIN_API_HEALTH_URL } from './auth-config.mjs';
 import { acquireAdminApiToken } from './auth-tokens.mjs';
+import { createImagePreview } from './image-preview-api.mjs';
 export const PHOTO_ALBUMS_URL = new URL('photo-albums',ADMIN_API_HEALTH_URL).href;
 const messages = Object.freeze({
   'authentication-required':'Connect to the website, then reload Photo Albums.',
@@ -32,7 +33,7 @@ export function createPhotoAlbumsApi({getToken,fetchImpl=fetch}) {
       return data;
     }catch{return {ok:false,category:'network-failure'};}finally{clearTimeout(timeout);busy=false;}
   }
-  return Object.freeze({load:()=>request('GET'),save:payload=>request('POST',payload),message:albumMessage});
+  return Object.freeze({load:()=>request('GET'),save:payload=>request('POST',payload),preview:createImagePreview({url:PHOTO_ALBUMS_URL,getToken,fetchImpl}),message:albumMessage});
 }
 export function attachPhotoAlbumsApi(msal,getAccount,fetchImpl=fetch) {
   // Tokens remain in the existing MSAL closure; the editor receives scoped methods only.
