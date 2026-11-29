@@ -6,16 +6,16 @@
     "selection": "editorial-services-playlist"
   },
   "video": {
-    "id": "bRESCDlUiy0",
-    "title": "Holy Communion 15th November 2026",
-    "publishedAt": "2026-11-15T11:48:48.000Z"
+    "id": "cfP1e1gwnrA",
+    "title": "Advent and Open Doors 29th November 2026",
+    "publishedAt": "2026-11-29T11:56:50.000Z"
   },
   "thumbnail": {
-    "path": "assets/images/sunday-services/bRESCDlUiy0.webp",
+    "path": "assets/images/sunday-services/cfP1e1gwnrA.webp",
     "width": 960,
     "height": 540,
-    "bytes": 34414
+    "bytes": 46086
   },
-  "checkedAt": "2026-11-15T12:00:02.349Z",
+  "checkedAt": "2026-11-29T12:15:01.965Z",
   "verifiedBy": "azure-timer"
 }
