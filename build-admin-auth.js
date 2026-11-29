@@ -9,6 +9,7 @@ esbuild.buildSync({
   platform: 'browser',
   target: ['es2020'],
   format: 'iife',
+  logOverride: { 'empty-import-meta': 'error' },
   legalComments: 'eof',
   outfile: 'admin/msal-auth.bundle.js'
 });
