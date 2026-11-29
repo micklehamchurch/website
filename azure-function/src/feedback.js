@@ -6,7 +6,7 @@ const {readJson}=require('./news-publishing');
 const {createFeedbackStore}=require('./feedback-store');
 const STATUSES=['New','In discussion','Planned','In development','Done'];
 const MODES=['off','pcc','public'];
-const ORIGINS=new Set(['https://micklehamchurch.github.io','https://mickleham.church']);
+const ORIGIN='https://micklehamchurch.github.io';
 const SESSION_MS=14*24*60*60*1000;
 const digest=value=>createHash('sha256').update(value).digest('hex');
 class Rejected extends Error {constructor(status,code){super(code);this.status=status;}}
@@ -14,8 +14,7 @@ const reject=(status,code)=>{throw new Rejected(status,code);};
 const result=(status,data)=>({status,headers:{'Cache-Control':'no-store','Pragma':'no-cache','X-Content-Type-Options':'nosniff'},jsonBody:data});
 function fields(value,allowed,required=allowed){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed.includes(k))||required.some(k=>!Object.hasOwn(value,k)))reject(400,'invalid-feedback');}
 function text(value,max,optional=false){if(optional&&(value===undefined||value===''))return '';if(typeof value!=='string'||!value.trim()||value.length>max||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value))reject(400,'invalid-feedback');return value.trim();}
-function pageContext(value){fields(value,['title','path','canonicalPath']);const title=text(value.title,200),path=text(value.path,300),canonicalPath=text(value.canonicalPath,300);for(const p of [path,canonicalPath])if(!/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*\.?[a-z0-9-]*\/?$/i.test(p)||p.includes('..')||p.includes('//'))reject(400,'invalid-feedback');return {title,path,canonicalPath};}
-function sitePath(value){return value.replace(/^\/website\//,'/').replace(/^\/index\.html$/,'/');}
+function pageContext(value){fields(value,['title','path','canonicalPath']);const title=text(value.title,200),path=text(value.path,300),canonicalPath=text(value.canonicalPath,300);for(const p of [path,canonicalPath])if(!/^\/website\/(?:[a-z0-9-]+\/)*[a-z0-9-]*\.?[a-z0-9-]*\/?$/i.test(p)||p.includes('..')||p.includes('//'))reject(400,'invalid-feedback');return {title,path,canonicalPath};}
 function rate(state,key,max,period,now){const slot=Math.floor(now/period);const bucket=state.limits[key];state.limits[key]={slot,count:bucket?.slot===slot?bucket.count+1:1,expires:(slot+1)*period};return state.limits[key].count<=max;}
 function reviewer(state,request,now){const header=request.headers.get('authorization')||'';if(!/^Bearer [A-Za-z0-9_-]{43}$/.test(header))reject(401,'review-access-required');const tokenHash=digest(header.slice(7));const session=state.sessions.find(s=>s.tokenHash===tokenHash&&s.expires>now&&s.epoch===state.epoch);if(!session)reject(401,'review-access-required');return {name:session.name,role:'reviewer',key:tokenHash};}
 function summary(topic){return {id:topic.id,author:topic.author,createdAt:topic.createdAt,page:topic.page,body:topic.body,status:topic.status,updatedAt:topic.updatedAt,reviewed:topic.reviewed,removed:topic.removed,audience:topic.audience,replyCount:topic.replies.length};}
@@ -24,7 +23,7 @@ function createFeedbackHandlers({store=createFeedbackStore(),now=Date.now}={}){
   if(admin){const denied=await requireAccess(request,'feedback');if(denied)return denied;}
   try{
    if(!['GET','POST'].includes(request.method))reject(405,'method-not-allowed');
-   if(request.method==='POST'&&!admin&&!ORIGINS.has(request.headers.get('origin')))reject(403,'origin-not-allowed');
+   if(request.method==='POST'&&!admin&&request.headers.get('origin')!==ORIGIN)reject(403,'origin-not-allowed');
    const action=request.query?.get('action')||'config';
    if([...request.query.keys()].some(k=>!['action','id','page','status','q','cursor'].includes(k)))reject(400,'invalid-feedback');
    let body;
@@ -61,7 +60,7 @@ function createFeedbackHandlers({store=createFeedbackStore(),now=Date.now}={}){
      if(action!=='topics')reject(400,'invalid-feedback');
      const page=request.query.get('page'),status=request.query.get('status'),q=(request.query.get('q')||'').toLowerCase();if(q.length>100||status&&!STATUSES.includes(status))reject(400,'invalid-feedback');
      const cursor=Number(request.query.get('cursor')||0);if(!Number.isSafeInteger(cursor)||cursor<0)reject(400,'invalid-feedback');
-     const topics=visible.filter(t=>(!page||sitePath(t.page.path)===sitePath(page))&&(!status||t.status===status)&&(!q||(t.body+' '+t.author.name+' '+t.page.title).toLowerCase().includes(q))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+     const topics=visible.filter(t=>(!page||t.page.path===page)&&(!status||t.status===status)&&(!q||(t.body+' '+t.author.name+' '+t.page.title).toLowerCase().includes(q))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
      return result(200,{ok:true,topics:topics.slice(cursor,cursor+30).map(summary),next:cursor+30<topics.length?cursor+30:null,newCount:admin?state.topics.filter(t=>!t.removed&&!t.reviewed).length:undefined});
     }
     if(admin&&action==='settings'){

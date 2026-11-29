@@ -28,7 +28,7 @@ function createBibleHandler({ env = process.env, fetchImpl = fetch, store, now =
   return async request => {
     const origin = request.headers.get('origin');
     // Origins are explicit app settings. No wildcard, credentials or reflected origins.
-    const origins = (env.API_BIBLE_ALLOWED_ORIGINS || 'https://micklehamchurch.github.io,https://mickleham.church').split(',').map(s => s.trim());
+    const origins = (env.API_BIBLE_ALLOWED_ORIGINS || 'https://micklehamchurch.github.io').split(',').map(s => s.trim());
     if (origin && !origins.includes(origin)) return fail(403, 'bible-origin-denied');
     const cors = origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
     const finish = response => ({ ...response, headers: { ...response.headers, ...cors, 'X-Content-Type-Options': 'nosniff' } });

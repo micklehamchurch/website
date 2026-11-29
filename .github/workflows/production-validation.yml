@@ -2,7 +2,7 @@ name: Production validation
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, Dev]
 
 permissions:
   contents: read

@@ -3,7 +3,6 @@ const { readGithubConfiguration, createInstallationClient, EXPECTED_TARGET } = r
 const { readJson } = require('./news-publishing');
 const model = require('./clergy-model');
 const staged = require('./clergy-upload');
-const { previewQuery, readPreview } = require('./admin-image-preview');
 const metadataPath = '_content/clergy.json';
 const target = Object.freeze({owner:EXPECTED_TARGET.owner,repo:EXPECTED_TARGET.repository});
 const response = (status,jsonBody) => ({status,headers:{'Cache-Control':'no-store',Pragma:'no-cache'},jsonBody});
@@ -20,8 +19,7 @@ function createClergyHandler({env=process.env,readConfiguration=readGithubConfig
       try {return response(200,{ok:true,...await staged.prepareUpload(request,configuration,writer)});}
       catch(e) {return failure(e instanceof model.ArchiveSizeError?413:e?.status||e?.message==='upload-storage-unavailable'?502:400,e instanceof model.ArchiveSizeError?'archive-payload-too-large':e?.status||e?.message==='upload-storage-unavailable'?'archive-upload-unavailable':validationError(e));}
     }
-    const preview = previewQuery(request, 'archive');
-    if (preview === false) return failure(400,'invalid-archive-request');
+    if (request.query && [...request.query.keys()].length) return failure(400,'invalid-archive-request');
     let body;
     if (request.method === 'PUT') try {
       body = await readJson(request,model.MAX_BODY,model.ArchiveSizeError); model.keys(body,['sha','headSha','archive','uploads','removedRecordIds'],['sha','headSha','archive','uploads']);
@@ -37,11 +35,6 @@ function createClergyHandler({env=process.env,readConfiguration=readGithubConfig
       if(file.type !== 'file' || file.path !== metadataPath || file.encoding !== 'base64' || !model.shaValid(file.sha) || typeof file.content !== 'string' || file.content.length > model.MAX_METADATA*1.5) throw new Error();
       current=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.from(file.content,'base64'))); model.validateArchive(current); sha=file.sha;
     } catch {return failure(502,'archive-repository-unavailable');}
-    if (preview) {
-      const paths = current.records.flatMap(record => [record.primaryImage, ...record.archiveImages].filter(Boolean))
-        .flatMap(image => [image.src, image.thumbnail]);
-      return readPreview({ reader, target, preview, head, paths, failure });
-    }
     if (request.method === 'GET') return response(200,{ok:true,sha,headSha:head,archive:current,imageUploadProtocol:'git-blob-v1'});
     if(body.sha !== sha || body.headSha !== head) return failure(409,'archive-version-conflict');
     let files;

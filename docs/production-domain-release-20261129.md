@@ -1,5 +1,9 @@
 # Production domain preparation — 29 November 2026
 
+Historical Phase 1 plan. For the current frontend-only preview integration and
+sanitized recovery procedure, use `pages-preview-integration-20261129.md`.
+Do not follow this older plan's backend or standalone recovery-workflow steps.
+
 Status: local preparation only. No remote change is authorised by this document.
 Target: https://mickleham.church. Keep the existing personal Azure subscription,
 Function App, storage, identities, GitHub App and API URL. Church123 is outside this migration.
