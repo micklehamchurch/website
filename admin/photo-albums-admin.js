@@ -7,9 +7,7 @@
   const imageUrl=p=>{
     if(p.preview)return p.preview;if(!p.variants)return '';
     const src=p.variants[0].src;
-    // Match Historical Archive: new derivatives are readable at the saved immutable
-    // GitHub commit immediately, while Pages is still deploying that commit.
-    if(/^assets\/images\/albums\/[a-z0-9-]+\/photo-[a-f0-9-]{36}-(?:480|960|1600)\.webp$/.test(src)&&/^[a-f0-9]{40}$/.test(snapshot?.headSha))return `https://raw.githubusercontent.com/micklehamchurch/website/${snapshot.headSha}/${src}`;
+    if(/^assets\/images\/albums\/[a-z0-9-]+\/photo-[a-f0-9-]{36}-(?:480|960|1600)\.webp$/.test(src))return window.churchAdminImagePreview('albums',src,snapshot?.headSha);
     return new URL('../'+src,location.href).href;
   };
   const status=a=>(a.status||'published');

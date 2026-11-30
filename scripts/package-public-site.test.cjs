@@ -19,6 +19,7 @@ function fixture(t) {
     fs.writeFileSync(target, value);
   };
   write('scripts/package-public-site.cjs', fs.readFileSync(packager));
+  write('scripts/public-site-seo.cjs', fs.readFileSync(path.join(__dirname, 'public-site-seo.cjs')));
   write('scripts/public-site-files.txt', '404.html\nindex.html\nstyles.css\n');
   write('scripts/public-site-404.html.txt', '<h1>Page not found</h1><a href="index.html">Home</a>');
   write('index.html', '<link rel="stylesheet" href="styles.css"><h1>Parish</h1>');
@@ -164,4 +165,19 @@ test('preserves only the explicitly approved legacy spaced Magazine download pat
 
   write('_content/parish-magazine.json', JSON.stringify({ editions: [{ pdf: editions + 'Other file.pdf' }] }));
   assert.match(run('verify').stderr, /Invalid public Magazine PDF path/);
+});
+
+test('only approved editions add their catalogued images, including newly published images', t => {
+  const {write,run,repo}=fixture(t);
+  const good='assets/images/pews-news/2026-11-29/new-photo.webp',hidden='assets/images/pews-news/2026-12-06/draft.webp';
+  write('scripts/public-site-files.txt','404.html\nindex.html\nstyles.css\npublications-data.json\n'+hidden+'\n');
+  const approved={published:true,type:'pews-news',date:'2026-11-29',pdf:'assets/documents/news/pews-news/2026-11-29.pdf'};
+  write('_content/publications.json',JSON.stringify({publications:[approved]}));
+  write('publications-data.json',JSON.stringify({publications:[approved]}));
+  write('_content/pews-news/2026-11-29.json','{}');
+  write('pews-news/2026-11-29.html','<h1>Approved fixture</h1>');
+  write('_content/pews-news-images.json',JSON.stringify({'2026-11-29':{new:{src:good}},'2026-12-06':{draft:{src:hidden}}}));
+  for(const file of [good,hidden,approved.pdf])write(file,'fixture');
+  const result=run();assert.equal(result.status,0,result.stderr);
+  assert(fs.existsSync(path.join(repo,'out',good)));assert(!fs.existsSync(path.join(repo,'out',hidden)));
 });

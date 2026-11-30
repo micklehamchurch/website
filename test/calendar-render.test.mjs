@@ -53,8 +53,8 @@ test('Today uses visitor local date after backward/forward navigation, with date
   h.select('#calendar-previous').listeners.click(); h.select('#calendar-previous').listeners.click(); h.select('#calendar-next').listeners.click();
   assert.equal(h.select('#calendar-month-label').textContent,'April 2027');
   h.select('#calendar-today').listeners.click(); assert.equal(h.select('#calendar-month-label').textContent,'May 2027');
-  const today=h.select('#calendar-grid').children.find(n=>n.className?.includes('is-today'));
-  assert.equal(today.children[0].dateTime,'2027-05-12'); assert.equal(today.children[0].attributes['aria-current'],'date'); assert.match(today.attributes['aria-label'],/today/);
+  const today=h.select('#calendar-grid').children.flatMap(row=>row.children).find(n=>n.className?.includes('is-today'));
+  assert.equal(today.children[0].dateTime,'2027-05-12'); assert.equal(today.children[0].attributes['aria-current'],'date'); assert.match(today.children[0].attributes['aria-label'],/today/);
   for(let i=0;i<9;i++)h.select('#calendar-next').listeners.click(); h.select('#calendar-today').listeners.click(); assert.equal(h.select('#calendar-month-label').textContent,'May 2027');
   for(let i=0;i<9;i++)h.select('#calendar-previous').listeners.click(); h.select('#calendar-today').listeners.click(); assert.equal(h.select('#calendar-month-label').textContent,'May 2027');
 });

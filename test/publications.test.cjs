@@ -31,7 +31,7 @@ test('invalid dates, status, type, duplicate paths/IDs and unsafe PDF references
 test('build projects published records, validates actual PDF and never deletes historical files', () => {
   const source = fs.readFileSync(path.join(root, 'build-publications.js'), 'utf8');
   let result;
-  const fakeFs = { readFileSync: target => target.endsWith('.json') ? JSON.stringify({ publications: [edition('2026-09-27'), edition('2026-09-20', 'pews-news', false)] }) : Buffer.from('%PDF-1.7'), existsSync: () => true, writeFileSync: (target, contents) => { if (!target.includes('admin')) result = JSON.parse(contents); } };
+  const fakeFs = { readFileSync: target => target.endsWith('.json') ? JSON.stringify({ publications: [edition('2026-09-27'), edition('2026-09-20', 'pews-news', false)] }) : Buffer.from('%PDF-1.7'), existsSync: () => true, writeFileSync: (target, contents) => { if (path.relative(root, target) === 'publications-data.json') result = JSON.parse(contents); } };
   vm.runInNewContext(source, { __dirname: root, require: name => name === 'node:fs' ? fakeFs : name === './publications-model.js' ? model : require(name), console: { log() {} } });
   assert.equal(result.publications.length, 1);
   fakeFs.existsSync = () => false;

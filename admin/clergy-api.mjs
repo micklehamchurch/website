@@ -1,5 +1,6 @@
 import { ADMIN_API_HEALTH_URL } from './auth-config.mjs';
 import { acquireAdminApiToken } from './auth-tokens.mjs';
+import { createImagePreview } from './image-preview-api.mjs';
 const messages = Object.freeze({
   'authentication-required':'Sign in with an authorised administrator account, then refresh the archive.',
   'administrator-required':'This account does not have permission to manage the archive.',
@@ -24,6 +25,8 @@ const messages = Object.freeze({
   busy:'Another archive request is in progress.'
 });
 export function createClergyApi({getToken,fetchImpl=fetch}) {
+  const url = new URL('historical-archive', ADMIN_API_HEALTH_URL);
+  const preview = createImagePreview({ url, getToken, fetchImpl });
   let busy=false;
   async function request(method,payload){
     if(busy)return {ok:false,category:'busy'};busy=true;
@@ -47,7 +50,7 @@ export function createClergyApi({getToken,fetchImpl=fetch}) {
       return {ok:true,sha:data.sha,headSha:data.headSha,archive:data.archive,...(data.imageUploadProtocol==='git-blob-v1'?{imageUploadProtocol:data.imageUploadProtocol}:{}),...(method==='PUT'?{commitSha:data.commitSha}:{})};
     }catch{return {ok:false,category:'network-failure'};}finally{clearTimeout(timeout);busy=false;}
   }
-  return Object.freeze({load:()=>request('GET'),upload:payload=>request('POST',payload),publish:payload=>request('PUT',payload),message:category=>messages[category]||'The archive request failed.'});
+  return Object.freeze({load:()=>request('GET'),upload:payload=>request('POST',payload),publish:payload=>request('PUT',payload),preview,message:category=>messages[category]||'The archive request failed.'});
 }
 export function attachClergyApi(msal,getAccount,fetchImpl=fetch){
   window.churchClergyApi=createClergyApi({fetchImpl,getToken:async()=>{const account=getAccount();if(!account)throw new Error();return acquireAdminApiToken(msal,account);}});

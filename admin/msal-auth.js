@@ -325,6 +325,7 @@ async function beginSignIn() {
 }
 
 async function signOut() {
+  window.dispatchEvent(new Event('admin-access-lost'));
   try {
     const account = msal.getActiveAccount();
     await msal.logoutRedirect({ account, postLogoutRedirectUri: redirectUri });

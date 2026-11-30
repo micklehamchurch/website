@@ -38,7 +38,7 @@ test('MSAL bridge acquires the Admin API scope and exposes operations without ex
     attachContactsApi({ acquireTokenSilent: async request => { requested = request; return { accessToken: 'synthetic' }; } }, () => ({ id: 'test-account' }), async () => Response.json({ ok: true, sha, contacts }));
     assert.equal((await window.churchContactsApi.load()).ok, true);
     assert.deepEqual(requested.scopes, [ADMIN_API_SCOPE]);
-    assert.deepEqual(Object.keys(window.churchContactsApi).sort(), ['load', 'message', 'publish']);
+    assert.deepEqual(Object.keys(window.churchContactsApi).sort(), ['load', 'message', 'preview', 'publish']);
   } finally { globalThis.window = previous; }
 });
 

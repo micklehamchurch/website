@@ -949,3 +949,6 @@ h3 { font-family: var(--serif); }
 
 /* Keep the Churchyard frame around its unchanged 4:3 photo and caption. */
 .topic-image.churchyard-photo { max-height: none; }
+
+/* Semantic Calendar rows retain the existing seven-column layout. */
+.calendar-week{display:contents}

@@ -192,11 +192,35 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/build-content.yml'
+      - 'scripts/package-public-site.cjs'
+      - 'scripts/public-site-files.txt'
+      - 'scripts/public-site-seo.cjs'
+      - 'scripts/pages-target.cjs'
+      - 'admin/image-preview.js'
+      - 'admin/image-preview-api.mjs'
+      - 'scripts/public-site-404.html.txt'
+      - 'build-policy-sitemap.cjs'
   workflow_dispatch:
+    inputs:
+      prepare_only:
+        description: 'Build and retain the sanitized recovery artifact without deploying'
+        type: boolean
+        required: false
+        default: false
+      recovery_run:
+        description: 'Recovery only: successful public build run ID (leave empty for normal publishing)'
+        required: false
+        default: ''
+      manifest_sha256:
+        description: 'Recovery only: independently approved inventory SHA-256'
+        required: false
+        default: ''
 
 permissions:
   contents: write
   pages: write
+  actions: read
+  id-token: write
 
 concurrency:
   group: dev-content-build
@@ -204,25 +228,53 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/Dev'
+    if: github.repository == 'micklehamchurch/website' && github.ref == 'refs/heads/Dev' && (vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.prepare_only == true)) && inputs.recovery_run == ''
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out Dev
         uses: actions/checkout@v4
         with:
-          ref: Dev
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Install project dependencies
         run: npm ci
+      - name: Resolve approved Pages target
+        id: target
+        env:
+          PUBLIC_PAGES_ORIGIN: ${{ vars.PUBLIC_PAGES_ORIGIN }}
+          GH_TOKEN: ${{ github.token }}
+          PREPARE_ONLY: ${{ inputs.prepare_only }}
+        run: |
+          node scripts/pages-target.cjs >> "$GITHUB_OUTPUT"
+          pages_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type')
+          if [ "$PREPARE_ONLY" = true ] && [ "$pages_type" = legacy ]; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.source.branch')" = Dev
+            test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.source.path')" = /
+          else
+            test "$pages_type" = workflow
+          fi
+          configured_domain=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.cname // ""')
+          if [ "${PUBLIC_PAGES_ORIGIN:-https://micklehamchurch.github.io}" = https://mickleham.church ]; then
+            test "$configured_domain" = mickleham.church
+          else
+            test -z "$configured_domain"
+          fi
       - name: Build calendar, articles, contacts and search index
         env:
           BEFORE_SHA: ${{ github.event.before }}
           CURRENT_SHA: ${{ github.sha }}
         run: |
+          if [ "$(git rev-parse HEAD)" != "$CURRENT_SHA" ] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            npm run build
+            exit 0
+          fi
           # Shared-navigation-only releases update cache keys, never regenerate page bodies
           # or date-sensitive Calendar/Home projections. Mixed content changes use the normal build.
           git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA" > /tmp/navigation-changed-paths
@@ -377,12 +429,18 @@ jobs:
       - name: Keep public favicon references consistent
         run: node build-favicon-references.cjs
       - name: Commit generated website files
+        env:
+          ARTIFACT_ENABLED: 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A home-critical.css home-next-service-data.json homepage-verses.json homepage-verses-model.js calendar.ics events.json calendar-version.json news-data.json publications-data.json admin/publications-data.json parish-contact-directory.html admin/contacts-data.json admin/news-demo-data.json admin/msal-auth.bundle.js search-index.json contact.html index.html gallery.html news.html news-stories.html news those-who-have-served.html clergy-data.json our-history.html
           git add -A news-feed.json pews-news.html pews-news pews-news-data.json
           git add -A parish-magazine.html
+          if [ "$ARTIFACT_ENABLED" = true ]; then
+            node build-policy-sitemap.cjs
+            git add -A our-team.html worship.html sitemap.xml
+          fi
           git add -A -- 'history-*.html'
           node -e "const d=require('./content-pages.json'); for (const p of d.pages) console.log(p.slug + '.html')" | while IFS= read -r page; do git add -A "$page"; done
           if git diff --cached --quiet; then
@@ -391,14 +449,106 @@ jobs:
             git commit -m "Build Dev website content [skip pages]"
             git push origin HEAD:Dev
           fi
-      - name: Request Pages build of the generated Dev content
+      - name: Package and verify approved public output
+        env:
+          ORIGIN: ${{ steps.target.outputs.origin }}
+          BASE: ${{ steps.target.outputs.base }}
+        run: |
+          test "$(git ls-remote origin refs/heads/Dev | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git diff --name-only HEAD -- . ':(exclude)_templates/**')"
+          node scripts/package-public-site.cjs build "$RUNNER_TEMP/public-site" "$ORIGIN" "$BASE" > "$RUNNER_TEMP/public-site.json"
+          node scripts/package-public-site.cjs verify "$RUNNER_TEMP/public-site" "$ORIGIN" "$BASE" > /dev/null
+          sha256sum "$RUNNER_TEMP/public-site.json" >> "$GITHUB_STEP_SUMMARY"
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/public-site
+      - name: Verify uploaded artifact registration and current source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          source_branch=$(gh api repos/micklehamchurch/website/pages --jq '.source.branch')
-          if [ "$source_branch" != "Dev" ]; then
-            echo "::error::Pages is not sourced from Dev; refusing to request a build."
-            exit 1
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -q '[0-9]'; then
+              test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/Dev" --jq '.object.sha')" = "$(git rev-parse HEAD)"
+              exit $?
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Retain verified public recovery release before deployment
+        uses: actions/upload-artifact@v6
+        with:
+          name: public-pages-recovery
+          path: |
+            ${{ runner.temp }}/public-site
+            ${{ runner.temp }}/public-site.json
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        if: vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' && inputs.prepare_only != true
+
+  restore:
+    # Reuse this existing default-branch workflow filename: the new standalone
+    # recovery filename is not registered on main and cannot yet be dispatched.
+    if: github.repository == 'micklehamchurch/website' && github.ref == 'refs/heads/Dev' && vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' && github.event_name == 'workflow_dispatch' && inputs.recovery_run != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Retrieve and verify approved sanitized recovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.recovery_run }}
+          MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+          PUBLIC_PAGES_ORIGIN: ${{ vars.PUBLIC_PAGES_ORIGIN }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$MANIFEST_SHA256" =~ ^[0-9a-fA-F]{64}$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type')" = workflow
+          configured_domain=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.cname // ""')
+          if [ "${PUBLIC_PAGES_ORIGIN:-https://micklehamchurch.github.io}" = https://mickleham.church ]; then
+            test "$configured_domain" = mickleham.church
+          else
+            test -z "$configured_domain"
           fi
-          gh api --method POST repos/micklehamchurch/website/pages/builds --silent
-          echo "Requested the existing Pages build from Dev after content generation."
+          source_kind=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '[.path, .head_branch, .conclusion, .event] | @tsv')
+          if [ "$source_kind" = $'.github/workflows/production-validation.yml\tprep/pages-preview-integration-20261129\tsuccess\tpull_request' ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '.pull_requests[] | select(.number == 15 and .base.ref == "Dev" and .head.ref == "prep/pages-preview-integration-20261129") | .number' | grep -Fx 15
+            source_head=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '.head_sha')
+          else
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '[.path, .head_branch, .conclusion] | @tsv' |
+              grep -Fx $'.github/workflows/build-content.yml\tDev\tsuccess'
+          fi
+          gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name public-pages-recovery --dir "$RUNNER_TEMP/recovery"
+          if [ -n "${source_head:-}" ]; then
+            jq -e --arg run "$SOURCE_RUN" --arg head "$source_head" 'keys == ["headSha","prNumber","repository","runId","workflow"] and .repository == "micklehamchurch/website" and .workflow == ".github/workflows/production-validation.yml" and .runId == $run and .headSha == $head and .prNumber == 15' "$RUNNER_TEMP/recovery/public-site-source.json"
+          fi
+          node scripts/pages-target.cjs > "$RUNNER_TEMP/target"
+          source "$RUNNER_TEMP/target"
+          node scripts/verify-public-recovery.cjs "$RUNNER_TEMP/recovery/public-site" "$RUNNER_TEMP/recovery/public-site.json" "$MANIFEST_SHA256" "$origin" "$base"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/recovery/public-site
+      - name: Confirm recovery artifact registration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -q '[0-9]'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment

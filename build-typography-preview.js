@@ -1,7 +1,7 @@
 // Version shared public scripts and refresh the Home bundle after generation.
 const fs = require('node:fs');
 const path = require('node:path');
-const { versionPublicScript } = require('./public-script-version');
+const { versionSiteScript } = require('./public-script-version');
 const root = __dirname;
 // Central post-build hook covers handwritten and generated pages, including news.
 for (const directory of [root, path.join(root, 'news'), path.join(root, 'pews-news')]) {
@@ -14,8 +14,9 @@ for (const directory of [root, path.join(root, 'news'), path.join(root, 'pews-ne
     if (!html.includes('data-site-footer')) continue;
     // One central, idempotent version hook for every public shared script.
     // Other parameters (including the existing hero version) are preserved.
-    html = html.replace(/src="([^"]*site\.js(?:\?[^"]*)?)"/g, (match, url) =>
-      `src="${versionPublicScript(url, { typography: 'modern-classic-1', header: '20261116-short-laptop-1', gallery: '20261009-v1', footer: '20261027-layout-1', feedback: '20261019-public-wording-1', ...(directory===root&&name==='index.html'?{}:{ headerPhoto: (directory===path.join(root,'pews-news')||name==='pews-news.html')?'20261024-pews-1':name==='news.html'?'20261024-newshub-1':'20261024-4' }) })}"`);
+    const page = path.relative(root, filename).split(path.sep).join('/');
+    html = html.replace(/src="([^"]*site\.js(?:\?[^"]*)?)"/g, (_match, url) =>
+      `src="${versionSiteScript(url, page)}"`);
     html = html.replace('homepage-verses.js?v=optional-translation-1', 'homepage-verses.js?v=optional-translation-2');
     fs.writeFileSync(filename, html);
   }
