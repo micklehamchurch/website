@@ -521,9 +521,18 @@ jobs:
           else
             test -z "$configured_domain"
           fi
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '[.path, .head_branch, .conclusion] | @tsv' |
-            grep -Fx $'.github/workflows/build-content.yml\tDev\tsuccess'
+          source_kind=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '[.path, .head_branch, .conclusion, .event] | @tsv')
+          if [ "$source_kind" = $'.github/workflows/production-validation.yml\tprep/pages-preview-integration-20261129\tsuccess\tpull_request' ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '.pull_requests[] | select(.number == 15 and .base.ref == "Dev" and .head.ref == "prep/pages-preview-integration-20261129") | .number' | grep -Fx 15
+            source_head=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '.head_sha')
+          else
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '[.path, .head_branch, .conclusion] | @tsv' |
+              grep -Fx $'.github/workflows/build-content.yml\tDev\tsuccess'
+          fi
           gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name public-pages-recovery --dir "$RUNNER_TEMP/recovery"
+          if [ -n "${source_head:-}" ]; then
+            jq -e --arg run "$SOURCE_RUN" --arg head "$source_head" 'keys == ["headSha","prNumber","repository","runId","workflow"] and .repository == "micklehamchurch/website" and .workflow == ".github/workflows/production-validation.yml" and .runId == $run and .headSha == $head and .prNumber == 15' "$RUNNER_TEMP/recovery/public-site-source.json"
+          fi
           node scripts/pages-target.cjs > "$RUNNER_TEMP/target"
           source "$RUNNER_TEMP/target"
           node scripts/verify-public-recovery.cjs "$RUNNER_TEMP/recovery/public-site" "$RUNNER_TEMP/recovery/public-site.json" "$MANIFEST_SHA256" "$origin" "$base"

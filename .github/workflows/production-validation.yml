@@ -34,7 +34,7 @@ jobs:
         run: npm run build
       - name: Verify the public site package
         run: |
-          node scripts/package-public-site.cjs build "$RUNNER_TEMP/public-site" https://micklehamchurch.github.io /website/ > /dev/null
+          node scripts/package-public-site.cjs build "$RUNNER_TEMP/public-site" https://micklehamchurch.github.io /website/ > "$RUNNER_TEMP/public-site.json"
           node scripts/package-public-site.cjs verify "$RUNNER_TEMP/public-site" https://micklehamchurch.github.io /website/ > /dev/null
           node scripts/package-public-site.cjs build "$RUNNER_TEMP/public-root" https://mickleham.church / > /dev/null
           node scripts/package-public-site.cjs verify "$RUNNER_TEMP/public-root" https://mickleham.church / > /dev/null
@@ -52,3 +52,22 @@ jobs:
           PUBLIC_BROWSER_BASE_PATH=/ node scripts/check-admin-startup.cjs "$RUNNER_TEMP/public-root"
       - name: Validate the Admin API with isolated fixtures
         run: npm test --prefix azure-function
+      - name: Record approved preview recovery provenance
+        if: github.repository == 'micklehamchurch/website' && github.event.pull_request.number == 15 && github.base_ref == 'Dev' && github.head_ref == 'prep/pages-preview-integration-20261129' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node scripts/package-public-site.cjs verify "$RUNNER_TEMP/public-site" https://micklehamchurch.github.io /website/ > /dev/null
+          node -e 'const fs=require("fs"); if(!/^[a-f0-9]{40}$/.test(process.env.HEAD_SHA))process.exit(1); fs.writeFileSync(process.env.RUNNER_TEMP+"/public-site-source.json",JSON.stringify({repository:"micklehamchurch/website",workflow:".github/workflows/production-validation.yml",runId:process.env.GITHUB_RUN_ID,headSha:process.env.HEAD_SHA,prNumber:15})+"\n")'
+          sha256sum "$RUNNER_TEMP/public-site.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain approved preview recovery before Pages source switch
+        if: github.repository == 'micklehamchurch/website' && github.event.pull_request.number == 15 && github.base_ref == 'Dev' && github.head_ref == 'prep/pages-preview-integration-20261129' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@v6
+        with:
+          name: public-pages-recovery
+          path: |
+            ${{ runner.temp }}/public-site
+            ${{ runner.temp }}/public-site.json
+            ${{ runner.temp }}/public-site-source.json
+          retention-days: 14
+          if-no-files-found: error
