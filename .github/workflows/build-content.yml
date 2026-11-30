@@ -523,8 +523,9 @@ jobs:
           fi
           source_kind=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '[.path, .head_branch, .conclusion, .event] | @tsv')
           if [ "$source_kind" = $'.github/workflows/production-validation.yml\tprep/pages-preview-integration-20261129\tsuccess\tpull_request' ]; then
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '.pull_requests[] | select(.number == 15 and .base.ref == "Dev" and .head.ref == "prep/pages-preview-integration-20261129") | .number' | grep -Fx 15
             source_head=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '.head_sha')
+            gh api "repos/$GITHUB_REPOSITORY/pulls/15" --jq '{number, merged, base: .base.ref, head: .head.ref, headSha: .head.sha, repository: .head.repo.full_name}' |
+              jq -e --arg head "$source_head" --arg repository "$GITHUB_REPOSITORY" '.number == 15 and .merged == true and .base == "Dev" and .head == "prep/pages-preview-integration-20261129" and .headSha == $head and .repository == $repository'
           else
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '[.path, .head_branch, .conclusion] | @tsv' |
               grep -Fx $'.github/workflows/build-content.yml\tDev\tsuccess'
