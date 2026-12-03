@@ -765,3 +765,8 @@ assets/images/pews-news/2026-11-22/forest.webp
 assets/images/pews-news/2026-11-22/mens-breakfast.webp
 assets/images/pews-news/2026-11-22/snowman.webp
 assets/images/pews-news/2026-11-22/soup.webp
+assets/images/home/hero-everyone-480.webp
+assets/images/home/hero-everyone-720.webp
+assets/images/home/hero-everyone-960.webp
+assets/images/home/hero-everyone-1280.webp
+assets/images/home/hero-everyone-1600.webp

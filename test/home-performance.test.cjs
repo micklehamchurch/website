@@ -22,7 +22,7 @@ test('initial state contains only the exact public projections, safely escaped a
 });
 test('only the first hero receives priority; preload and picture candidates agree',()=>{
  const h=html();assert.equal((h.match(/rel="preload" as="image"/g)||[]).length,3);
- const sets=[...h.matchAll(/(?:imagesrcset|srcset)="([^"]*hero-sunlit-exterior[^"\n]+)"/g)].map(m=>m[1]);assert.equal(sets.length,6);assert(sets.filter(s=>!s.includes('1280w')).every(s=>s===sets.find(x=>!x.includes('1280w'))));assert(sets[0].includes('720.webp 720w'));
+ const sets=[...h.matchAll(/(?:imagesrcset|srcset)="([^"]*hero-everyone[^"\n]+)"/g)].map(m=>m[1]);assert.equal(sets.length,6);assert(sets.filter(s=>!s.includes('1280w')).every(s=>s===sets.find(x=>!x.includes('1280w'))));assert(sets[0].includes('720.webp 720w'));
  const carousel=fs.readFileSync('home-hero-carousel.js','utf8');assert(carousel.includes("img.fetchPriority='low'"));assert(carousel.includes('await img.decode()'));assert(carousel.includes('1600)'));
  assert(!h.split('</head>')[0].includes('hero-exterior-'));assert(h.includes('loading="eager" fetchpriority="high"'));
 });

@@ -7,7 +7,13 @@ const { photos } = require('../home-hero-photos.js');
 const approved = '065a8a481e4a80a68af9365909013c812761f698';
 
 test('approved carousel and navigation photographs retain their original bytes', () => {
-  const carousel = photos.flatMap(({ id, sources }) => {
+  // The new first slide is checked separately; retain byte checks for every
+  // photograph that existed in the approved release, even after additions.
+  const context = { module: { exports: {} } };
+  require('node:vm').runInNewContext(execFileSync('git', ['show', `${approved}:home-hero-photos.js`], { encoding: 'utf8' }), context);
+  const originals = JSON.parse(JSON.stringify(context.module.exports.photos));
+  for (const photo of originals) assert.deepEqual(photos.find(item => item.id === photo.id), photo);
+  const carousel = originals.flatMap(({ id, sources }) => {
     const variants = [
       sources.src,
       ...['srcset', 'phone', 'short'].flatMap(key =>
