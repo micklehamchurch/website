@@ -1,0 +1,19 @@
+/* Drawer-only Giving entry. The desktop and closed compact headers retain their existing controls. */
+.drawer-give { display: none; }
+.responsive-navigation-dialog .drawer-give {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--navigation-ink);
+  color: #fff;
+  font-weight: 700;
+}
+.responsive-navigation-dialog .drawer-give:hover { background: #24483b; }
+.drawer-give svg { width: 20px; height: 20px; flex: none; }
+.drawer-give :is(svg, .drawer-give-arrow) { color: #e7b34a; }
+.drawer-give-arrow { margin-inline-start: auto; }
+.responsive-navigation-dialog .drawer-give:focus-visible { outline: 2px solid #93640b; outline-offset: 2px; }

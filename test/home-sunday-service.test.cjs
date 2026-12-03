@@ -1,3 +1,4 @@
+const givingExperience = require('./helpers/giving-experience-snapshot.cjs');
 const delivery = require('./helpers/home-performance.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -34,7 +35,7 @@ test('missing thumbnail keeps the link and escapes metadata', () => {
 
 test('all homepage content outside From Our Parish remains byte-equivalent to the Dev baseline', () => {
   const strip = text => text.replace(/ aria-labelledby="home-(?:life-[^"]+|involvement-(?:eco|giving|diocese)-title)"/g,'').replace(/\r/g, '').replace(/<!-- home-news:start -->[\s\S]*?<!-- home-news:end -->/, 'NEWS');
-  const before = cp.execFileSync('git', ['show', '646f2ee:index.html'], {encoding:'utf8'});
+  const before = cp.execFileSync('git', ['show', '93a6db653ae229a701026bee9a35bc903844e392:index.html'], {encoding:'utf8'});
   const after = fs.readFileSync('index.html', 'utf8');
-  assert.equal(delivery(strip(after)), delivery(strip(before)));
+  assert.equal(delivery(givingExperience.card(strip(after))), delivery(givingExperience.card(strip(before))));
 });

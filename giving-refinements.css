@@ -46,3 +46,58 @@
     border-radius: 10px;
   }
 }
+
+.giving-page { background: #fbf9f2; }
+.giving-page .giving-hero { background: #10382a; padding-block: clamp(20px, 3vw, 38px); }
+.giving-page .giving-hero .eyebrow { color: #f2be50; }
+.giving-hero-actions, .giving-online-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.giving-hero-actions .btn { border-radius: 9px; }
+.giving-hero-actions .parish-donate-gold { border-radius: 9px; background: #efbd52; color: #10382a; min-height: 48px; }
+.giving-hero-actions .parish-donate-gold:hover { background: #ffce6d; }
+.giving-hero-actions .parish-donate-gold :is(svg, span) { color: inherit; }
+.giving-page .giving-online-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; margin-block: 24px; }
+.giving-panel, .giving-page :is(.giving-benefit-card, .giving-method-card, .giving-security-card, .giving-legacy-inner) {
+  min-width: 0;
+  background: #fffdf7;
+  border: 1px solid #dcd2b9;
+  border-radius: 13px;
+  padding: clamp(16px, 2vw, 28px);
+}
+.giving-panel h2, .giving-aid h2 { margin: 0 0 .35em; font-family: var(--serif); }
+.giving-panel h2 { font-size: clamp(2rem, 4vw, 3rem); }
+.giving-panel h3 { margin: 0 0 .4em; font: 700 clamp(1.25rem, 2.3vw, 1.7rem)/1.15 var(--serif); }
+.giving-online-actions p, .giving-qr-card p, .giving-aid p { margin: 0; }
+.giving-qr-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); align-items: center; gap: 16px; }
+.giving-qr-card img { display: block; width: min(100%, 180px); height: auto; }
+.giving-qr-card a { justify-self: center; width: 100%; max-width: 180px; }
+.giving-page .giving-aid { display: flex; align-items: flex-start; gap: clamp(12px, 2vw, 24px); margin-block: 24px; padding: clamp(18px, 2.5vw, 30px); border-radius: 13px; background: #e9eedc; }
+.giving-aid details { margin-top: .5rem; }
+.giving-aid details p { margin-top: .6rem; }
+.giving-aid summary { display: list-item; width: fit-content; min-height: 44px; padding-block: 10px; color: #103c2d; cursor: pointer; font-weight: 700; text-decoration: underline; }
+.giving-line-icon { width: clamp(30px, 4vw, 46px); height: auto; flex: none; color: #966b08; }
+.giving-method-card .giving-line-icon, .giving-security-card .giving-line-icon { display: block; margin-bottom: 10px; }
+.giving-page :is(.giving-difference, .giving-ways, .giving-assurance, .giving-legacy) { padding-block: 18px; background: transparent; }
+.giving-page .giving-assurance-grid { grid-template-columns: minmax(0, 1fr); }
+.giving-page .giving-thanks { padding-block: 0; background: transparent; margin-block: 18px; }
+.giving-page .giving-thanks-inner { background: #e9eedc; padding: clamp(18px, 3vw, 36px); border-radius: 13px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 30px; }
+.giving-thanks blockquote { margin: 0; padding-left: 16px; border-left: 2px solid #a3760a; font-family: var(--serif); }
+.giving-thanks blockquote p { margin: 0 0 .35em; font-size: 1.2rem; font-style: italic; }
+.giving-thanks blockquote cite { font-style: normal; }
+.giving-thanks .btn { justify-self: start; }
+.giving-page :is(a, summary):focus-visible { outline-offset: 4px; }
+@media (min-width: 1100px) { .giving-page .giving-method-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .giving-page .giving-online-grid, .giving-page .giving-thanks-inner { grid-template-columns: minmax(0, 1fr); }
+  .giving-qr-card { grid-template-columns: minmax(120px, .8fr) minmax(0, 1fr); }
+}
+
+.giving-hero-actions .btn-light { border: 1px solid #fff; background: transparent; color: #fff; }
+.giving-hero-actions .btn-light:hover { background: #fff; color: #10382a; }
+.giving-page .giving-section-heading { margin-inline: 0; }
+.giving-final-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.giving-final-grid > section { display: grid; min-width: 0; }
+.giving-legacy-inner { align-items: start; }
+.giving-page .giving-thanks-inner .btn { margin-top: 10px; }
+@media (max-width: 760px) {
+  .giving-final-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

@@ -336,7 +336,7 @@ document.querySelectorAll('a[href="index.html"]').forEach(link => {
 // Shared compact header: one navigation tree, native modal drawer.
 if (siteScript && nav && menuButton) {
   const landscapeScript = document.createElement('script');
-  landscapeScript.src = new URL('responsive-navigation.js?v=20261108-header-social-1', siteScript.src).href;
+  landscapeScript.src = new URL('responsive-navigation.js?v=20261203-drawer-give', siteScript.src).href;
   document.head.append(landscapeScript);
 }
 

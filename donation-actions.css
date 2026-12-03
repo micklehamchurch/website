@@ -1,0 +1,22 @@
+.parish-donate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-height: 44px;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  background: #103c2d;
+  color: #fff;
+  font: 700 .95rem/1.3 var(--sans);
+}
+.parish-donate:hover { background: #205342; color: #fff; }
+.parish-donate svg { width: 1.35rem; height: 1.35rem; flex: none; }
+.parish-donate :is(svg, span) { color: #f0bc50; }
+.home-donation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-top: .75rem; }
+.home-donation-other { display: inline-flex; align-items: center; min-height: 44px; color: #103c2d; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+:is(.parish-donate, .home-donation-other):focus-visible { outline: 3px solid #a9760c; outline-offset: 3px; }
+@media (max-width: 420px) {
+  .home-involvement-card.home-donation-card { grid-template-columns: minmax(0, 1fr); }
+  .home-donation-card .home-involvement-photo { height: auto; aspect-ratio: 2 / 1; }
+}
