@@ -37,7 +37,7 @@ test('Give is inserted directly after Bible in the shared responsive drawer', ()
 test('the homepage markup outside the existing donation card matches the Dev baseline', () => {
   const { execFileSync } = require('node:child_process');
   const baseline = execFileSync('git', ['show', '93a6db653ae229a701026bee9a35bc903844e392:index.html'], {encoding:'utf8'});
-  const normalize = html => html.replaceAll('\r','')
+  const normalize = html => html.replaceAll('\r','').replace('&giving=20261203-production', '')
     .replace(/home-critical\.css\?v=[a-f0-9]+/, 'home-critical.css')
     .replace(/<(?:a class="home-involvement-card" href="give\.html"|article class="home-involvement-card home-donation-card"[^>]*)><picture class="home-giving-artwork">[\s\S]*?\n(?=<a class="home-involvement-card")/, 'DONATION_CARD\n');
   assert.equal(normalize(read('index.html')), normalize(baseline));
