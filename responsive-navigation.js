@@ -15,9 +15,8 @@
   give.className = 'drawer-only drawer-give';
   give.href = url('give.html');
   give.innerHTML = '<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 12C-3 5 6-1 12 6c6-7 15-1 9 6Z"/></svg><span>Give</span><span class="drawer-give-arrow" aria-hidden="true">→</span>';
-  nav.querySelector('.nav-bible').after(give);
   const utilities=nav.querySelector('.nav-utilities'),visit=utilities.querySelector('.header-visit');
-  if(visit)visit.before(contacts);else utilities.append(contacts);
+  if(visit)visit.before(give,contacts);else utilities.append(give,contacts);
   const dialog=document.createElement('dialog');dialog.id='responsive-navigation';dialog.className='responsive-navigation-dialog';dialog.setAttribute('aria-label','Website navigation');dialog.setAttribute('aria-modal','true');dialog.innerHTML='<div class="responsive-navigation-heading"><button class="responsive-navigation-close" type="button" aria-label="Close navigation" autofocus>×</button></div><div class="responsive-navigation-scroll"></div>';
   const brand=document.querySelector('.header-branding .brand').cloneNode(true);dialog.querySelector('.responsive-navigation-heading').prepend(brand);document.body.append(dialog);
   const closeButton=dialog.querySelector('button'),scroll=dialog.querySelector('.responsive-navigation-scroll');let savedScroll=0,outsidePress=false;

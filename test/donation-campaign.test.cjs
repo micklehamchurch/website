@@ -27,7 +27,8 @@ test('all donation controls use the official campaign and open a protected new t
 test('Give is inserted directly after Bible in the shared responsive drawer', () => {
   const drawer = read('responsive-navigation.js');
   assert.match(drawer, /give\.href = url\('give\.html'\)/);
-  assert.match(drawer, /querySelector\('\.nav-bible'\)\.after\(give\)/);
+  assert.match(drawer, /visit\.before\(give,contacts\)/);
+  assert.match(drawer, /utilities\.append\(give,contacts\)/);
   assert.match(drawer, /if\(e\.target\.closest\('a'\)&&dialog\.open\)close\(\)/);
   assert.match(read('drawer-giving.css'), /\.drawer-give \{ display: none; \}/);
 });

@@ -34,7 +34,7 @@ test('the steady desktop header release refreshes changed header asset cache key
   assert.equal(query.get('headerPhoto'),'20261024-4');
   assert(read('build-typography-preview.js').includes('versionSiteScript(url, page)'));
   const version = '20261108-header-social-1';
-  assert(read('site.js').includes('responsive-navigation.js?v=20261203-drawer-give'));
+  assert(read('site.js').includes('responsive-navigation.js?v=20261203-drawer-give-2'));
   assert(read('site.js').includes('public-header.js?v=20261121-stable-startup-1'));
   assert(read('public-header.js').includes('header-search.js?v=20261110-header-scroll-1'));
   assert(read('public-header.js').includes('policies-navigation.css?v=' + version));

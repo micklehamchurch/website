@@ -284,8 +284,7 @@ jobs:
             node home-news-render.cjs
             node build-search-index.js
           # Giving-only releases rebuild the homepage CSS without regenerating site content.
-          elif grep -Fxq 'give.html' /tmp/navigation-changed-paths &&
-             grep -Fxq 'assets/images/giving/mickleham-donation-qr.png' /tmp/navigation-changed-paths &&
+          elif grep -Eq '^(give\.html|responsive-navigation\.js)$' /tmp/navigation-changed-paths &&
              ! grep -Ev '^(give\.html|giving-refinements\.css|donation-actions\.css|drawer-giving\.css|assets/images/giving/mickleham-donation-qr\.png|index\.html|home-critical\.css|home-style-sources\.json|responsive-navigation\.js|site\.js|scripts/public-site-files\.txt|test/[^/]+\.test\.cjs|test/helpers/giving-experience-snapshot\.cjs|\.github/workflows/build-content\.yml)$' /tmp/navigation-changed-paths; then
             node build-home-performance.js
           elif node scripts/is-clergy-portraits-release.cjs /tmp/navigation-changed-paths "$BEFORE_SHA"; then
