@@ -54,7 +54,7 @@ async function checkHome(page, width) {
   assert.ok(position.every((value, index) => value >= 0 && (!index || value > position[index - 1])), 'Homepage section order');
   assert.deepEqual(await hrefs(main.locator('.home-quick-item')), ['worship.html', 'visit.html', 'church-life.html', 'calendar.html']);
   const hero = main.locator('.home-hero-photo.is-current img');
-  await expect(hero).toHaveAttribute('alt', '');
+  await expect(hero).toHaveAttribute('alt', 'A Church for Everyone — the congregation and choir gathered with children inside St Michael & All Angels Church');
   await expect(hero).toHaveAttribute('width', '1672');
   await expect(hero).toHaveAttribute('height', '941');
   const collage = main.locator('.home-gallery-collage img');

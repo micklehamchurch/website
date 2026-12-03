@@ -3,6 +3,23 @@
  'use strict';
  const photos=[
   {
+  "id": "everyone",
+  "name": "A Church for Everyone — the congregation and choir gathered with children inside St Michael & All Angels Church",
+  "focus": {
+    "wide": "50% 100%",
+    "phone": "50% 50%",
+    "short": "50% 50%"
+  },
+  "phoneFit": "contain",
+  "shortFit": "contain",
+  "sources": {
+    "src": "assets/images/home/hero-everyone-1600.webp",
+    "srcset": "assets/images/home/hero-everyone-480.webp 480w, assets/images/home/hero-everyone-720.webp 720w, assets/images/home/hero-everyone-960.webp 960w, assets/images/home/hero-everyone-1280.webp 1280w, assets/images/home/hero-everyone-1600.webp 1600w",
+    "phone": "assets/images/home/hero-everyone-480.webp 480w, assets/images/home/hero-everyone-720.webp 720w, assets/images/home/hero-everyone-960.webp 960w",
+    "short": "assets/images/home/hero-everyone-480.webp 480w, assets/images/home/hero-everyone-720.webp 720w, assets/images/home/hero-everyone-960.webp 960w"
+  }
+},
+  {
     "id": "sunlit-exterior",
     "name": "St Michael & All Angels Church in autumn sunshine, showing the clock tower and red entrance door",
     "focus": {
