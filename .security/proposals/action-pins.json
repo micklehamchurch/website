@@ -1,0 +1,59 @@
+{
+  "applied": false,
+  "pins": {
+    "actions/checkout@v4": {
+      "sha": "11d5960a326750d5838078e36cf38b85af677262",
+      "repository": "actions/checkout",
+      "tag": "v4",
+      "verifiedAt": "2026-12-04T08:01:48.472Z"
+    },
+    "actions/setup-node@v4": {
+      "sha": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "repository": "actions/setup-node",
+      "tag": "v4",
+      "verifiedAt": "2026-12-04T08:01:48.844Z"
+    },
+    "actions/upload-pages-artifact@v3": {
+      "sha": "56afc609e74202658d3ffba0e8f6dda462b719fa",
+      "repository": "actions/upload-pages-artifact",
+      "tag": "v3",
+      "verifiedAt": "2026-12-04T08:01:49.187Z"
+    },
+    "actions/upload-artifact@v6": {
+      "sha": "b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+      "repository": "actions/upload-artifact",
+      "tag": "v6",
+      "verifiedAt": "2026-12-04T08:01:49.503Z"
+    },
+    "actions/deploy-pages@v4": {
+      "sha": "d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e",
+      "repository": "actions/deploy-pages",
+      "tag": "v4",
+      "verifiedAt": "2026-12-04T08:01:49.823Z"
+    },
+    "actions/checkout@v5": {
+      "sha": "fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+      "repository": "actions/checkout",
+      "tag": "v5",
+      "verifiedAt": "2026-12-04T08:01:50.145Z"
+    },
+    "actions/setup-node@v6": {
+      "sha": "249970729cb0ef3589644e2896645e5dc5ba9c38",
+      "repository": "actions/setup-node",
+      "tag": "v6",
+      "verifiedAt": "2026-12-04T08:01:50.479Z"
+    },
+    "azure/login@v3": {
+      "sha": "a641126d1b8aa4d1fa005f4f92df94a3a4c4c906",
+      "repository": "azure/login",
+      "tag": "v3",
+      "verifiedAt": "2026-12-04T08:01:50.840Z"
+    },
+    "Azure/functions-action@v1": {
+      "sha": "c5060b3b8bb1ebbcb531abd00c822ecbaa8ea656",
+      "repository": "Azure/functions-action",
+      "tag": "v1",
+      "verifiedAt": "2026-12-04T08:01:51.277Z"
+    }
+  }
+}

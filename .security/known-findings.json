@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "historicalSecrets": [{
+    "id": "HISTORICAL-VERIFIER-001",
+    "fingerprint": "d527917a23dfe1ce38c0d32b989b03c4b7b6a449:admin/admin-auth.js:generic-api-key:13",
+    "commit": "d527917a23dfe1ce38c0d32b989b03c4b7b6a449",
+    "file": "admin/admin-auth.js",
+    "rule": "generic-api-key",
+    "startLine": 13,
+    "endLine": 13,
+    "accepted": false,
+    "reason": "Previously documented verifier in removed code, with zero current identifier references. Historical exposure/reuse requires owner review. No sensitive value is stored here."
+  }],
+  "parserCoverage": [
+    { "file": "build-search-index.js", "type": "PartialParsing", "accepted": false },
+    { "file": "scripts/build-home-hero-images.cjs", "type": "PartialParsing", "accepted": false },
+    { "file": "scripts/check-bible-touch.cjs", "type": "PartialParsing", "accepted": false }
+  ]
+}

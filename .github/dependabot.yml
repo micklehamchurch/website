@@ -4,6 +4,7 @@ updates:
     directory: /
     target-branch: Dev
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     open-pull-requests-limit: 1
     groups:
       frontend-compatible:
@@ -12,6 +13,7 @@ updates:
     directory: /azure-function
     target-branch: Dev
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     open-pull-requests-limit: 1
     groups:
       backend-compatible:
@@ -20,4 +22,5 @@ updates:
     directory: /
     target-branch: Dev
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     open-pull-requests-limit: 1

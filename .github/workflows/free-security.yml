@@ -34,6 +34,8 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" != push ]; then
             python -m pip install --disable-pip-version-check semgrep==1.188.0
           fi
+      - name: Validate fail-closed security report policies
+        run: node --test .security/report-policy.test.cjs
       - name: Run security checks with redacted summaries
         env:
           SECURITY_TOOLS_DIR: ${{ runner.temp }}/security-tools

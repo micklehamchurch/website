@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "items": [{
+    "id": "BACKEND-XML-20261204",
+    "status": "open",
+    "riskAccepted": false,
+    "severity": "moderate",
+    "package": "fast-xml-parser",
+    "sourceLockfileVersion": "5.11.2",
+    "parent": "@azure/core-xml@1.6.0",
+    "minimumCommonPatchedVersion": "5.12.1",
+    "advisories": ["GHSA-474x-hrwr-fgx4", "GHSA-7cfw-w2rf-f3jc"],
+    "scope": "Source lockfile. Actual deployed-package impact must be established separately.",
+    "nextAction": "Separate approved backend dependency/package validation; no backend changes in PR18.",
+    "gate": "npm audit continues to fail while the vulnerability remains."
+  }]
+}
