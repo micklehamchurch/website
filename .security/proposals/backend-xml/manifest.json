@@ -1,0 +1,18 @@
+{
+  "status": "proposal-only",
+  "deployed": false,
+  "hashEncoding": "UTF-8, LF-normalized",
+  "sourceRevision": "f922477212b1952bef7eaa39d66e888a032f014b",
+  "files": [
+    {
+      "name": "package.json",
+      "beforeSha256": "37c4b00caa1c211496fcb1b3512729c4c6a750e0a20d5ffb18281b362873ada0",
+      "afterSha256": "8486025269e17dad83fb32c0dee1a5a747a10254cd3d5da81c403e4a0ab49642"
+    },
+    {
+      "name": "package-lock.json",
+      "beforeSha256": "b7186bf19c6f8a9813fc50f0d15d8ba21b2de882b14574e2f255a1d78e7441fd",
+      "afterSha256": "753d9b40f800bdcd3c4c0b74182b482afabfbe5d643aa9b1c143512294efbf3e"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 const givingExperience = require('./helpers/giving-experience-snapshot.cjs');
-const validationPins = require('./helpers/validation-action-pins.cjs');
+const validationPins = require('./helpers/workflow-security-snapshot.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
 const baseline='6d8cf446b5416a9a5ec0c61716aa1a0d26cd492c',read=f=>fs.readFileSync(f,'utf8').replaceAll('\r',''),before=f=>cp.execFileSync('git',['show',baseline+':'+f],{encoding:'utf8'}).replaceAll('\r','');
 test('enhanced photograph preserves the live homepage layout, overlays, controllers and publishing workflows',()=>{

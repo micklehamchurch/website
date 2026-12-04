@@ -1,13 +1,15 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),cp=require('node:child_process');
 const acorn=require('acorn'),astring=require('astring');
+const {RegExpParser}=require('@eslint-community/regexpp');
 const supported=new Set(['build-search-index.js','scripts/build-home-hero-images.cjs','scripts/check-bible-touch.cjs']);
 const reviewedRules='be479c00c8315de2d08a06bc664864e4e8b987e01e8f32a6a188afb296322755';
-function canonical(ast){return JSON.stringify(ast,function(key,value){return['start','end','loc','range'].includes(key)||(key==='raw'&&this.type==='Literal')?undefined:typeof value==='bigint'?'bigint:'+value:value;});}
+function regexSemantics(pattern,flags){const ast=new RegExpParser({ecmaVersion:2025}).parseLiteral('/'+pattern+'/'+flags);return JSON.stringify(ast,(key,value)=>['parent','start','end','raw','references','resolved'].includes(key)?undefined:value);}
+function canonical(ast){return JSON.stringify(ast,function(key,value){if(key==='regex'&&this.type==='Literal')return regexSemantics(value.pattern,value.flags);return['start','end','loc','range'].includes(key)||(key==='raw'&&this.type==='Literal')?undefined:typeof value==='bigint'?'bigint:'+value:value;});}
 function equivalentCopy(source){
  const options={ecmaVersion:'latest',sourceType:'script',allowHashBang:true};
  const before=acorn.parse(source,options);
- const generator={...astring.GENERATOR,Literal(node,state){if(node.regex)state.write('(');astring.GENERATOR.Literal.call(this,node,state);if(node.regex)state.write(')');}};
+ const generator={...astring.GENERATOR,Literal(node,state){if(node.regex){state.write('(');if(node.regex.pattern.includes('<!--')){const pattern=node.regex.pattern.replaceAll('<!--','<\\x21--');if(regexSemantics(pattern,node.regex.flags)!==regexSemantics(node.regex.pattern,node.regex.flags))throw Error('Regex semantics differ');node={...node,raw:'/'+pattern+'/'+node.regex.flags};}}astring.GENERATOR.Literal.call(this,node,state);if(node.regex)state.write(')');}};
  const formatted=astring.generate(before,{generator}),after=acorn.parse(formatted,options);
  if(canonical(before)!==canonical(after))throw Error('AST mismatch');
  return formatted;
@@ -36,4 +38,4 @@ function supplement(report,{root,reports,rules,env}){
  const errors=supplemental.errors.map(error=>{const file=path.relative(directory,path.resolve(error.path)).split(path.sep).join('/');if(!files.has(file))throw Error('Unmapped coverage diagnostic');unresolved.add(file);return{...error,path:file};});
  return{report:{...report,results:[...report.results,...supplemental.results],errors},coveredFiles:files.size,originalDiagnostics:report.errors.length,resolvedFiles:files.size-unresolved.size};
 }
-module.exports={equivalentCopy,canonical,supplement,relativeFile};
+module.exports={equivalentCopy,canonical,supplement,relativeFile,regexSemantics};

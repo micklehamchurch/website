@@ -44,6 +44,11 @@ jobs:
           SEMGREP_SEND_METRICS: 'off'
           SEMGREP_ENABLE_VERSION_CHECK: '0'
         run: node --test .security/scan-coverage.test.cjs
+      - name: Validate isolated backend dependency proposal
+        if: github.event_name != 'push'
+        env:
+          SECURITY_REPORT_DIR: ${{ runner.temp }}/backend-proposal-validation
+        run: node .security/check-backend-proposal.cjs
       - name: Run security checks with redacted summaries
         env:
           SECURITY_TOOLS_DIR: ${{ runner.temp }}/security-tools

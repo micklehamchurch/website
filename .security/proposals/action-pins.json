@@ -1,5 +1,5 @@
 {
-  "applied": false,
+  "applied": true,
   "pins": {
     "actions/checkout@v4": {
       "sha": "11d5960a326750d5838078e36cf38b85af677262",
@@ -58,6 +58,7 @@
   },
   "application": {
     "validationPinsApplied": 3,
-    "operationalPinsDeferred": 15
+    "operationalPinsApplied": 15,
+    "credentialPersistenceCorrectionApplied": false
   }
 }

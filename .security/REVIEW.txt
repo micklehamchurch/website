@@ -1,124 +1,82 @@
-PR18 SECURITY CHECK REMEDIATION — 4 DECEMBER 2026
+PR18 CONTROLLED OPERATIONAL REMEDIATION — 4 DECEMBER 2026
 
-No risk acceptance is enacted in this change. No existing publishing/deployment
-workflow, backend dependency, public content or production setting is modified.
-The overall security gate is expected to remain RED for unresolved findings.
+APPLIED ON PREPARATION BRANCH ONLY
+All18 original moving action references are pinned to verified official release
+commits: three validation references and15 operational references (Pages8, Azure7).
+All nine distinct refs were reverified against official repositories/releases.
+No action version, input, event, environment, job guard or deployment target changes.
+Pages root now grants contents:read; its combined writer/build/deploy job explicitly
+retains the SAME required contents/pages/id-token write and actions read permissions.
+Restore permissions and Azure OIDC environment/claims are unchanged. YAML comparison
+proves all effective job permissions and all other operational behavior unchanged.
+The combined Pages job remains privileged; this is scope reduction, not job isolation.
 
-ACTION PINNING — 15 REMAINING HIGH-LABELLED FINDINGS; THREE RESOLVED
-Confirmed supply-chain exposure, with no observed compromised action or current
-exploit. Exploitation requires a trusted action/version reference to be replaced
-or compromised; its code would then execute with the job's privileges.
-Three validation-only references are now pinned. proposals/action-pinning.patch
-replaces the remaining15 tags in two operational workflows. Nine distinct official
-immutable revisions were verified across all18 references. Each tag is
-retained as a review comment. action-pins.json records origin and verification.
-The patch applies cleanly but is NOT APPLIED or executed. Pinning reduces moving-
-tag risk; reviewing action source and dependencies remains necessary.
-Applying Azure workflow changes to Dev can trigger Azure deployment. Applying
-Pages workflow changes to Dev can trigger publication. Both require separate
-authorization and a controlled validation/release sequence.
+UNAPPLIED CREDENTIAL CORRECTION — MEDIUM FINDING REMAINS
+Pages checkout still persists its token because the generated-content writer uses
+git push to Dev. Sanitized artifacts exclude .git; no credential exposure is observed.
+Disabling persistence alone would break the writer. The prior exact alternative
+askpass/writer patch is retained for review, not applied: there is no verified real
+isolated authenticated writer/App test. No live App credential, permission, writer
+or production deployment was used to test it. Stop this correction until that test
+or a separately approved controlled deployment can establish compatibility.
 
-TOKEN PERMISSIONS — THREE HIGH-LABELLED FINDINGS
-Existing build-content.yml grants contents/pages/id-token write at workflow root.
-These are required somewhere by its combined content-writer/deployer, but root
-scope is wider than necessary. There is no demonstrated unauthorized-token use.
-Exploitation requires malicious code in a privileged job, for example a compromised
-dependency or an untrusted change reaching the trusted Dev writer/deployer.
-Minimum configuration proposal: root contents:read; explicitly preserve necessary
-contents:write/actions:read/pages:write/id-token:write on its combined build job,
-and retain the restore job's existing explicit permissions. This avoids breaking
-publishing but does not reduce that combined job's own privileges. A separately
-reviewed build/writer/deploy job split is needed for a stronger trust boundary.
-Do not blindly remove contents:write (breaks generated-content writes), pages:write
-or id-token:write (breaks Pages deployment), or change the Azure OIDC environment.
-No permissions patch is applied and no privileges were changed.
+MERGE-TIME DEPLOYMENT BLOCKER
+Preparation-branch push/PR checks cannot trigger operational jobs: those are Dev-only
+and retain their repository/ref guards. HOWEVER, merging the changed Azure workflow
+filename into Dev matches its existing push path and would start Azure deployment.
+Dev backend source is not established as identical to the separately approved live
+backend (including deferred Calendar behavior). Pages' own workflow change also
+matches its publishing path. Do not merge PR18 without a separately approved method
+to prevent unintended deployment and validate the privileged operational changes.
+Do not bypass checks or silently change triggers. No production job was run here.
 
-PERSISTED CREDENTIAL — ONE MEDIUM-LABELLED HEURISTIC
-Checkout persists the repository token because generated-content writes push back
-to Dev. The current sanitized artifact allowlist excludes .git and credentials;
-the 800-file artifact/HTTP evidence shows no credential exposure. Do not describe
-the heuristic as proof of an existing leak. It remains hardening work.
-Minimum safe proposal: persist-credentials:false plus writer-step-only ephemeral
-Git authentication, preserving the same token permissions and destination. For
-example, a runner-temp askpass helper can read an existing step-scoped token from
-environment (never embedding it into the helper, remote URL or command argument),
-with credential.helper disabled for that Git process. Restrict/clean its helper
-file on completion/failure. Verify a synthetic push/read-back in isolation before
-using the change on Dev. Merely disabling persistence would break publishing.
-No new credential, helper, publishing write or token setting is introduced here.
+SOURCE COVERAGE — ALL THREE KNOWN PARSER GAPS REPAIRED
+Semgrep CE1.188.0 mishandles compact ternaries and HTML-comment regex literals in
+valid JavaScript. Acorn/astring temporary scanner copies repair the syntax surface;
+regexpp proves equivalent regex matching AST/flags, and full JS AST comparison
+preserves values and raw tagged-template semantics. The two regex spellings change
+only in temporary scanner copies, never application code. Regex.source spelling in
+the copies differs; the four fixed reviewed rules do not inspect that representation.
+A rule-file hash guard requires renewed review if rules change. Every affected file
+is rescanned with all four rules, with strict file count, exit and error checks.
+All12 unsafe sentinels across all three files are detected. Any new diagnostic,
+remaining error or actual finding blocks. No directory exclusion or exception.
+These focused rules complement security review; they are not complete CodeQL parity.
 
-HISTORICAL VERIFIER — EXACT PROPOSED BASELINE, NOT ACCEPTED
-known-findings.json contains only the known immutable commit/file/rule/line tuple
-and Gitleaks fingerprint. No secret/verifier value, broad path/regex, global ignore
-or scanner disable is added. accepted:false keeps it blocking. Classification
-reports known-pending separately from new findings and from scanner failures.
-A copy in any later commit, another file/line/rule, or another fingerprint is new
-and remains blocking even if the original entry is explicitly accepted later.
-The code/file is removed from current Dev; no passwordDigest references remain.
-Historical exposure and password reuse cannot be disproved by this code review.
-Owner approval is required before changing accepted:false. Do not treat baselining
-as revocation, rotation or erasure of previously exposed material.
+HISTORICAL VERIFIER — EXACT BASELINE, ACCEPTANCE DISABLED
+known-findings.json records only the original immutable commit/file/rule/line tuple
+and fingerprint, not the value. accepted:false keeps it blocking. Policy tests reject
+wildcards/duplicates and classify changed tuple fields or copied/new exposures as
+new blocking findings. The current runtime has no old verifier file/references and
+uses Entra/API authorization; this obsolete verifier cannot authenticate through
+the reviewed current code. This does not prove the underlying password was never
+reused elsewhere. No authentication attempt or cracking was performed. Owner must
+confirm retirement/reuse; rotate any still-active/reused credential if identified.
+Baselining is not rotation, revocation or erasure. Explicit disposition still needed.
 
-BACKEND VULNERABILITY — MODERATE, OPEN AND BLOCKING
-BACKEND-XML-20261204 in remediations.json explicitly tracks fast-xml-parser5.11.2
-through @azure/core-xml1.6.0. GHSA-474x-hrwr-fgx4 and GHSA-7cfw-w2rf-f3jc describe
-CPU-denial-of-service conditions; the minimum common patched version is5.12.1.
-Reachability depends on how the XML parser/validator is used and on input control;
-the separately deployed package's exact dependency version is not established by
-the current source lockfile. No live exploit test or backend modification is made.
-npm audit remains blocking; no severity filter, omit flag or advisory allowlist is
-introduced. Recommend a separately approved narrowly scoped backend lockfile patch,
-clean Linux install/audit/API regression/package verification, with Calendar and
-timer behavior preserved. Deployment needs separate approval.
+BACKEND — OPEN, MODERATE AND BLOCKING
+BACKEND-XML-20261204 remains open and riskAccepted:false. Active source npm audit
+still reports fast-xml-parser5.11.2. No production/backend source manifest or lockfile
+has been modified. A separate UNAPPLIED manifest/lockfile patch under proposals/
+backend-xml pins5.12.1 and changes only its five related XML runtime packages.
+The isolated fixture tests do not deploy or use production credentials. Its clean
+audit does not suppress the active backend audit. See BACKEND-XML-PLAN.txt for the
+compatibility/security/API/Linux-package and explicit deployment approval gates.
+The separately deployed package's version must be established from its verified
+backup before creating an actual live-based backend release.
 
-SEMGREP COVERAGE — TWO REPAIRED, ONE STILL BLOCKING
-Three valid-JavaScript files originally produced partial parsing with CE1.188.0.
-Scanner-only AST-equivalent copies now repair the two compact-ternary cases and
-detect injected unsafe patterns. build-search-index.js retains one diagnostic.
-Node syntax checks alone are not treated as security analysis. Four focused rules
-are limited coverage, not full CodeQL equivalence. The same rules rescan every
-equivalent copy; any remaining error/finding stays blocking. No application file,
-rule set, directory exclusion or risk acceptance is changed. The remaining full-
-file cause is not fully minimized and still requires complementary work.
+PRIVACY AND OTHER FINDINGS
+Fourteen internal-note fields, six unpublished records and identity data remain in
+public source/history, although sanitized Pages excludes them. No values are added
+to this PR's reports. Privacy owner should assess exposure/caches and active reuse.
+CodeQL alert19 remains a proposed test-only normalization false positive; no alert
+is dismissed. No history rewrite, credential rotation or risk acceptance is enacted.
+Raw scanner/API output stays in restricted temporary reports outside source; only
+allowlisted counters reach CI. No report/artifact uploads or paid security services.
+Keep the Actions paid budget0. Free scanners work locally/private repositories.
 
-CODEQL AND PRIVATE-INFORMATION TRIAGE
-Alert19's URL-like replacement is test-only HTML comparison normalization, not a
-runtime URL trust boundary. False-positive/test-only disposition remains proposed,
-not submitted. No assertion weakened. Fourteen internal-note fields, six unpublished
-news records and identity data remain in public source/history while visibility is
-public, although sanitized Pages excludes them. No values are added to this PR or
-reports. Privacy owner must assess previous access/caches/reuse. No history rewrite.
-
-CHECK IMPLEMENTATION CHANGES
-The prior generic failure label is replaced with schema-checked, redacted categories:
-new/known-pending/accepted historical findings; scanner/report infrastructure errors;
-Semgrep coverage failures; actual workflow findings; dependency vulnerabilities.
-zizmor exit14 is a high-level finding, not execution failure. Missing/malformed
-reports and inconsistent exit/report combinations fail closed. The existing runner
-keeps scanning all scopes and the backend advisory is explicitly linked to tracking.
-No raw report/source/secret payload enters status summaries or uploaded artifacts.
-The new workflow runs regression tests for report policy before scanner execution.
-Three additional medium-labelled Dependabot warnings in PR18's new configuration
-were corrected with an explicit seven-day cooldown for routine version updates.
-Security updates are not delayed by this option. Existing production workflows
-remain unchanged. Nineteen operational findings remain visible and blocking.
-
-SUBSEQUENT CONTROLLED STAGE
-Three validation-only action pins are now applied;15 operational pins remain in
-unapplied proposals. See proposals/IMPACT.txt for exact scope and token/credential
-patch impact. Existing Pages and Azure workflows remain unchanged. Nine official
-refs were reverified. Therefore the old22 workflow findings reduce to19.
-Scanner-only AST-equivalent formatting now rescans all three affected sources;
-the two compact-ternary files scan without errors and detect all four injected
-unsafe sentinels. build-search-index.js retains one blocking parser diagnostic.
-Acorn/astring are pinned in a scanner-only lockfile and audited separately. The
-normalizer preserves AST values (including raw tagged-template semantics), does
-not modify application files, refuses unreviewed diagnostics or changed rule sets,
-and never converts a failed rescan into success. No acceptance/exclusion is added.
-The historical baseline stays accepted:false and backend audit stays red.
-
-APPROVALS NEEDED
-Historical-baseline acceptance, any coverage exception, and applying operational
-workflow hardening are distinct owner decisions. The backend update/deployment is
-separate. Do not merge while checks are red or treat green as accepting other risks.
-No paid services/trials/budget increase are proposed. Keep paid Actions budget0.
+REVIEW STATUS
+Operational pins/root scoping and full known parser coverage are resolved locally.
+Historical acceptance, credential persistence and active backend advisory remain.
+Checks are deliberately red until findings are resolved or explicitly accepted.
+NO-GO for merging/visibility change; GO for owner review of this preparation only.

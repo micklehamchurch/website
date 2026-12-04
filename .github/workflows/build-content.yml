@@ -217,10 +217,7 @@ on:
         default: ''
 
 permissions:
-  contents: write
-  pages: write
-  actions: read
-  id-token: write
+  contents: read
 
 concurrency:
   group: dev-content-build
@@ -228,6 +225,11 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: write
+      pages: write
+      actions: read
+      id-token: write
     if: github.repository == 'micklehamchurch/website' && github.ref == 'refs/heads/Dev' && (vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.prepare_only == true)) && inputs.recovery_run == ''
     runs-on: ubuntu-latest
     environment:
@@ -235,12 +237,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out Dev
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
       - name: Install project dependencies
@@ -464,7 +466,7 @@ jobs:
           node scripts/package-public-site.cjs verify "$RUNNER_TEMP/public-site" "$ORIGIN" "$BASE" > /dev/null
           sha256sum "$RUNNER_TEMP/public-site.json" >> "$GITHUB_STEP_SUMMARY"
           git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: ${{ runner.temp }}/public-site
       - name: Verify uploaded artifact registration and current source
@@ -480,7 +482,7 @@ jobs:
           done
           exit 1
       - name: Retain verified public recovery release before deployment
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: public-pages-recovery
           path: |
@@ -488,7 +490,7 @@ jobs:
             ${{ runner.temp }}/public-site.json
           retention-days: 14
           if-no-files-found: error
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         id: deployment
         if: vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' && inputs.prepare_only != true
 
@@ -506,7 +508,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -540,7 +542,7 @@ jobs:
           node scripts/pages-target.cjs > "$RUNNER_TEMP/target"
           source "$RUNNER_TEMP/target"
           node scripts/verify-public-recovery.cjs "$RUNNER_TEMP/recovery/public-site" "$RUNNER_TEMP/recovery/public-site.json" "$MANIFEST_SHA256" "$origin" "$base"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: ${{ runner.temp }}/recovery/public-site
       - name: Confirm recovery artifact registration
@@ -554,5 +556,5 @@ jobs:
             sleep 5
           done
           exit 1
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         id: deployment
