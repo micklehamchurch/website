@@ -1227,6 +1227,11 @@
         "start": "2027-12-05T11:00",
         "end": "2027-12-05T12:00"
       }
+    },
+    {
+      "seriesId": "migration-bcp-fourth",
+      "occurrenceStart": "2026-12-27T08:00",
+      "cancelled": true
     }
   ]
 }
