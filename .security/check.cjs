@@ -18,7 +18,8 @@ run('source','semgrep',['scan','--metrics=off','--disable-version-check','--erro
 try{const source=JSON.parse(fs.readFileSync(path.join(reports,'source.json')));if(source.errors.length){failed=true;console.log(JSON.stringify({check:'source-coverage',status:'incomplete',diagnostics:source.errors.length}));}}catch{failed=true;console.log(JSON.stringify({check:'source-coverage',status:'report-unavailable'}));}
 run('workflows-syntax',path.join(tools,'actionlint'),['-shellcheck=','-pyflakes=','-oneline']);
 run('workflows-security',path.join(tools,'zizmor'),['--offline','--format=json','.github']);
-const npm=process.env.npm_execpath||path.join(path.dirname(process.execPath),'node_modules/npm/bin/npm-cli.js');
+const npm=[process.env.npm_execpath,path.join(path.dirname(process.execPath),'node_modules/npm/bin/npm-cli.js'),path.resolve(path.dirname(process.execPath),'../lib/node_modules/npm/bin/npm-cli.js')].find(p=>p&&fs.existsSync(p));
+if(!npm)throw Error('npm CLI unavailable; dependency checks cannot be skipped');
 for(const [name,dir]of [['frontend',root],['backend',path.join(root,'azure-function')]])run('dependencies-'+name,process.execPath,[npm,'audit','--package-lock-only','--json'],dir);
 }
 process.exitCode=failed?1:0;
