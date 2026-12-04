@@ -1,0 +1,38 @@
+name: Free security checks
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [Dev, main]
+    paths: ['**.js', '**.cjs', '**.mjs', '**.json', '.github/**', '.security/**']
+permissions:
+  contents: read
+concurrency:
+  group: free-security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install verified free tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/security-tools"
+          node .security/install-tools.cjs "$RUNNER_TEMP/security-tools"
+          python -m pip install --disable-pip-version-check semgrep==1.188.0
+      - name: Run security checks with redacted summaries
+        env:
+          SECURITY_TOOLS_DIR: ${{ runner.temp }}/security-tools
+          SECURITY_REPORT_DIR: ${{ runner.temp }}/security-reports
+          SEMGREP_SEND_METRICS: 'off'
+          SEMGREP_ENABLE_VERSION_CHECK: '0'
+        run: node .security/check.cjs
