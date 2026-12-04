@@ -1,6 +1,8 @@
 name: Free security checks
 on:
   workflow_dispatch:
+  push:
+    branches: [Dev]
   pull_request:
     branches: [Dev, main]
     paths: ['**.js', '**.cjs', '**.mjs', '**.json', '.github/**', '.security/**']
@@ -22,13 +24,16 @@ jobs:
         with:
           node-version: '24'
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: github.event_name != 'push'
         with:
           python-version: '3.12'
       - name: Install verified free tools
         run: |
           mkdir -p "$RUNNER_TEMP/security-tools"
           node .security/install-tools.cjs "$RUNNER_TEMP/security-tools"
-          python -m pip install --disable-pip-version-check semgrep==1.188.0
+          if [ "$GITHUB_EVENT_NAME" != push ]; then
+            python -m pip install --disable-pip-version-check semgrep==1.188.0
+          fi
       - name: Run security checks with redacted summaries
         env:
           SECURITY_TOOLS_DIR: ${{ runner.temp }}/security-tools
