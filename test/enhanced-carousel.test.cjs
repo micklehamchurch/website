@@ -1,3 +1,4 @@
+const magazinePublication = require('./helpers/magazine-publication-snapshot.cjs');
 const givingExperience = require('./helpers/giving-experience-snapshot.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
 const baseline='6d8cf446b5416a9a5ec0c61716aa1a0d26cd492c',read=f=>fs.readFileSync(f,'utf8').replaceAll('\r',''),before=f=>cp.execFileSync('git',['show',baseline+':'+f],{encoding:'utf8'}).replaceAll('\r','');
@@ -8,6 +9,6 @@ test('enhanced photograph preserves the live homepage layout, overlays, controll
  assert.deepEqual(styleSources, JSON.parse(before('home-style-sources.json')));
  const originalBundle = require('esbuild').transformSync(styleSources.sources.map(source => read(source.split('?')[0])).join('\n'), {loader:'css',minify:true,legalComments:'inline'}).code;
  assert.equal(originalBundle,before('home-critical.css'));
- const marker='<div class="hero-overlay">';assert.equal(givingExperience.card(read('index.html').split(marker)[1]),givingExperience.card(before('index.html').split(marker)[1]));
+ const marker='<div class="hero-overlay">';assert.equal(magazinePublication(givingExperience.card(read('index.html').split(marker)[1])),magazinePublication(givingExperience.card(before('index.html').split(marker)[1])));
  assert(!read('index.html').includes('data-hero-photo='));assert(!read('home-hero-carousel.css').includes('Congregation slide only'));
 });

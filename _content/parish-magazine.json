@@ -1,6 +1,24 @@
 {
   "editions": [
     {
+      "id": "2026-12",
+      "name": "December 2026",
+      "pdf": "assets/documents/news/parish-magazine/parish-magazine-2026-12.pdf",
+      "images": "assets/images/parish-magazine/2026-12",
+      "sheets": 17,
+      "wholePages": {
+        "1": "Front cover",
+        "9": "Calendar",
+        "17": "Back cover"
+      },
+      "leftLabels": {
+        "10": "Directory continued"
+      },
+      "rightLabels": {
+        "8": "Directory"
+      }
+    },
+    {
       "id": "2026-11",
       "name": "November 2026",
       "pdf": "assets/documents/news/parish-magazine/MPM Nov 2026 online.pdf",
@@ -74,7 +92,8 @@
     }
   ],
   "homeSummaries": {
-    "2026-11": "Remembrance Sunday and The Snowman."
+    "2026-11": "Remembrance Sunday and The Snowman.",
+    "2026-12": "Christmas services and village news."
   },
   "olderArchive": [
     {
