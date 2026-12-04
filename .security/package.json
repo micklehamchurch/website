@@ -1,0 +1,9 @@
+{
+  "name": "church-security-check-tools",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "acorn": "8.19.0",
+    "astring": "1.9.0"
+  }
+}

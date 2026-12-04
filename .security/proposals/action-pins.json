@@ -55,5 +55,9 @@
       "tag": "v1",
       "verifiedAt": "2026-12-04T08:01:51.277Z"
     }
+  },
+  "application": {
+    "validationPinsApplied": 3,
+    "operationalPinsDeferred": 15
   }
 }

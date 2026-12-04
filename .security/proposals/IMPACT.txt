@@ -1,0 +1,41 @@
+UNAPPLIED OPERATIONAL HARDENING — SEPARATE APPROVAL REQUIRED
+
+Three immutable action references have been applied ONLY to production-validation.yml,
+which validates PRs without deployment. All nine unique official action refs were
+reverified against their intended tags before preparing these corrections.
+
+action-pinning.patch: the remaining15 action-reference replacements in existing
+build-content.yml (8) and deploy-azure-function.yml (7). No version upgrade, job,
+trigger, content generation, environment, deployment target or input change.
+
+operational-hardening.patch: ALTERNATIVE combined patch containing those15 pins
+plus minimum Pages token/credential corrections. Do not apply both patches.
+ - Root token permissions become contents:read; the existing combined writer/build/
+   deploy job explicitly receives its existing required contents/pages/id-token
+   write and actions read. Restore retains its explicit existing permissions.
+ - Checkout credential persistence is disabled only alongside an explicit writer-
+   step Git authentication route. A runner-temp executable reads the same existing
+   step-scoped GitHub token from environment, validates the exact remote, disables
+   tracing and per-process stored credentials/headers, and removes its helper on
+   exit. The token is never embedded in a URL, helper file or command argument.
+ - Generated commits still target Dev. No new secret, permission grant, Azure
+   authentication route, publishing target or church content change is proposed.
+
+The combined job still has broad privileges inside that job. This minimum patch
+does not pretend to provide build/deploy job isolation; splitting jobs would need
+another separately reviewed design. Removing required write grants or disabling
+checkout credentials alone would break existing automated Admin publishing.
+
+Both patches pass git apply --check against the reviewed source. Generated scratch
+copies pass actionlint; these copies are not active workflows and were not pushed.
+No real GitHub content-writer or deployment execution has tested the proposals.
+Before approval, rehearse generated-content write/read-back and public deployment/
+restoration in an isolated repository using synthetic content and no production
+credentials, including no-change builds, writer failure and token cleanup paths.
+
+Applying build-content.yml changes on Dev can trigger Pages. Applying the Azure
+workflow's own filename on Dev can trigger Azure deployment even for SHA pins.
+Do not apply or merge these operational corrections under PR18's current approval.
+At an approved future rollout, recheck the preimage revisions and resolved official
+action refs; content changes may require regenerating the exact patch. Keep current
+sanitized recovery and backend rollback packages. No DNS or domain change needed.

@@ -1,0 +1,50 @@
+BACKEND-XML-20261204 — SEPARATE REMEDIATION PLAN — NOT EXECUTED
+
+The advisory stays OPEN, riskAccepted:false, and npm audit remains blocking.
+Current source has fast-xml-parser5.11.2 through @azure/core-xml1.6.0 (^5.5.9).
+Minimum common patched version for GHSA-474x-hrwr-fgx4 and GHSA-7cfw-w2rf-f3jc is
+5.12.1. Recheck current advisories and the exact proposed version before building.
+No application/backend lockfile, production package, Calendar or timer is changed
+in PR18. The security-tools lockfile belongs only to scanner tooling.
+
+1. Establish the actual deployed revision and XML dependency version from its
+   verified backup/package, without exposing credentials or connecting test code
+   to live storage. Do not assume Dev equals the separately approved live package.
+   The retained pre-deployment921fb revision is not automatically the right source
+   for a new patch; preserve the current working deployed package as rollback.
+2. Prepare a distinct backend-only branch/package based on that verified live
+   source and retained lockfile. Preserve exact hashes of live Calendar parsing,
+   synchronization, function timers, host configuration and identity bindings.
+3. Prefer a targeted npm lock refresh resolving the transitive parser to a patched
+   compatible5.x version, retaining all unrelated versions. The parent range permits
+   >=5.12.1. If a targeted override/manifest change is necessary, propose it explicitly
+   for review; do not add an unexplained direct dependency or use broad audit fix.
+4. Build on Ubuntu/Node24 with clean dependency installation, install scripts treated
+   according to the verified package's native-dependency requirements, then inspect
+   npm ls and audit. Confirm the advisories are removed without hidden severity
+   filters, omitted vulnerable runtime packages or unexplained lockfile changes.
+5. Add bounded synthetic XML regressions for both advisories in isolated child
+   processes: malformed stop-node fragments with configured stopNodes, and malformed
+   whitespace/attribute input through XMLValidator.validate and validating parse.
+   Require completion/rejection under a generous bounded timeout/memory cap. Never
+   send hostile test payloads to the live Function App or real parishioner storage.
+6. Check normal Azure XML serialization/deserialization fixtures, namespaces,
+   Unicode, valid service responses and ordinary error responses. Verify error
+   handling and runtime compatibility with the actual @azure/core-xml parent.
+7. Run the complete relevant API/security suite using isolated fixtures and its
+   verified baseline test inventory. Retain Admin owner/limited/unauthorized checks,
+   image-preview traversal/access checks, Feedback compatibility and Bible origins.
+   No real content writes, credentials or accounts should be needed for these tests.
+8. Verify Calendar files/timers remain byte-identical and synchronization tests retain
+   their existing behavior. No Calendar refactor or scheduling change belongs here.
+9. Produce a clean Linux production ZIP; verify native dependencies, security scan,
+   exact file-by-file diff, package hashes, successful build provenance and encrypted
+   recovery. Only parser/dependency changes approved in that separate review may
+   differ; settings, storage locations, permissions and authentication stay unchanged.
+10. Obtain separate explicit approval before pushing/running a backend build or
+    deployment. Never trigger the existing Dev Azure workflow as a validation shortcut.
+    At deployment time, verify the live revision and intact current rollback package
+    again. Roll back the exact prior verified package if critical checks fail, while
+    preserving current settings and records. No DNS/Entra/Pages change is required.
+
+This is a plan and tracking record, not authorization, an exception or a deployed fix.

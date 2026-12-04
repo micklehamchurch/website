@@ -13,11 +13,17 @@ let revisionRange='--all';
 if(process.env.GITHUB_EVENT_NAME==='push'){const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH));if(!/^[a-f0-9]{40}$/.test(e.before)||!/^[a-f0-9]{40}$/.test(e.after))throw Error('Invalid push revisions');if(!/^0{40}$/.test(e.before))revisionRange=e.before+'..'+e.after;}
 run('secrets',path.join(tools,'gitleaks'),['git',root,'--log-opts='+revisionRange,'--redact=100','--no-banner','--report-format=json','--report-path='+path.join(reports,'secrets.json')],r=>policy.secrets(r.status,json('secrets.json'),baseline));
 if(process.env.GITHUB_EVENT_NAME!=='push'){
- run('source','semgrep',['scan','--metrics=off','--disable-version-check','--error','--config',path.join(__dirname,'semgrep.yml'),'--json','--output',path.join(reports,'source.json'),'.'],r=>policy.source(r.status,json('source.json'),baseline));
+ run('source','semgrep',['scan','--metrics=off','--disable-version-check','--error','--config',path.join(__dirname,'semgrep.yml'),'--json','--output',path.join(reports,'source.json'),'.'],r=>{
+  const original=json('source.json'),initial=policy.source(r.status,original,baseline);
+  if(initial.status==='infrastructure-failure')return initial;
+  const supplemental=require('./scan-coverage.cjs').supplement(original,{root,reports,rules:path.join(__dirname,'semgrep.yml'),env});
+  const summary=policy.source(supplemental.report.results.length?1:0,supplemental.report,baseline);
+  return{...summary,originalDiagnostics:supplemental.originalDiagnostics,astEquivalentFiles:supplemental.coveredFiles,resolvedParserFiles:supplemental.resolvedFiles};
+ });
  run('workflows-syntax',path.join(tools,'actionlint'),['-shellcheck=','-pyflakes=','-oneline'],r=>({status:r.status===0?'pass':'validation-failure',blocking:r.status!==0}));
  run('workflows-security',path.join(tools,'zizmor'),['--offline','--format=json','.github'],r=>policy.workflows(r.status,JSON.parse(r.stdout)));
  const npm=[process.env.npm_execpath,path.join(path.dirname(process.execPath),'node_modules/npm/bin/npm-cli.js'),path.resolve(path.dirname(process.execPath),'../lib/node_modules/npm/bin/npm-cli.js')].find(p=>p&&fs.existsSync(p));
  if(!npm){results.push({check:'dependencies',status:'infrastructure-failure',blocking:true});console.log(JSON.stringify(results.at(-1)));}
- else for(const[name,dir]of [['frontend',root],['backend',path.join(root,'azure-function')]])run('dependencies-'+name,process.execPath,[npm,'audit','--package-lock-only','--json'],r=>policy.dependencies(r.status,JSON.parse(r.stdout),name==='backend'),dir);
+ else for(const[name,dir]of [['frontend',root],['backend',path.join(root,'azure-function')],['security-tools',__dirname]])run('dependencies-'+name,process.execPath,[npm,'audit','--package-lock-only','--json'],r=>policy.dependencies(r.status,JSON.parse(r.stdout),name==='backend'),dir);
 }
 fs.writeFileSync(path.join(reports,'redacted-summary.json'),JSON.stringify(results,null,2),{mode:0o600});process.exitCode=results.some(r=>r.blocking)?1:0;

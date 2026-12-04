@@ -4,12 +4,13 @@ No risk acceptance is enacted in this change. No existing publishing/deployment
 workflow, backend dependency, public content or production setting is modified.
 The overall security gate is expected to remain RED for unresolved findings.
 
-ACTION PINNING — 18 HIGH-LABELLED FINDINGS
+ACTION PINNING — 15 REMAINING HIGH-LABELLED FINDINGS; THREE RESOLVED
 Confirmed supply-chain exposure, with no observed compromised action or current
 exploit. Exploitation requires a trusted action/version reference to be replaced
 or compromised; its code would then execute with the job's privileges.
-proposals/action-pinning.patch replaces precisely the 18 movable tags in three
-existing workflows with nine distinct official immutable revisions. Each tag is
+Three validation-only references are now pinned. proposals/action-pinning.patch
+replaces the remaining15 tags in two operational workflows. Nine distinct official
+immutable revisions were verified across all18 references. Each tag is
 retained as a review comment. action-pins.json records origin and verification.
 The patch applies cleanly but is NOT APPLIED or executed. Pinning reduces moving-
 tag risk; reviewing action source and dependencies remains necessary.
@@ -70,16 +71,15 @@ introduced. Recommend a separately approved narrowly scoped backend lockfile pat
 clean Linux install/audit/API regression/package verification, with Calendar and
 timer behavior preserved. Deployment needs separate approval.
 
-SEMGREP COVERAGE — UNRESOLVED, NOT ACCEPTED
-Three valid-JavaScript files produce partial parsing with CE1.188.0 locally and
-on Ubuntu. Two compact ternary/decimal forms reproduce a parser limitation; the
-full-file cause for build-search-index.js is not fully minimized. Node syntax
-checks pass but are not equivalent to security analysis. Existing four focused
-rules are limited coverage, not CodeQL equivalence. Matching diagnostics are
-identified as known coverage limitations, never ignored or made non-blocking.
-Any new diagnostic is separately counted. Requires a reviewed parser fix/tool
-change or explicit scoped risk acceptance/complementary analysis; no source files
-were rewritten just to satisfy the scanner.
+SEMGREP COVERAGE — TWO REPAIRED, ONE STILL BLOCKING
+Three valid-JavaScript files originally produced partial parsing with CE1.188.0.
+Scanner-only AST-equivalent copies now repair the two compact-ternary cases and
+detect injected unsafe patterns. build-search-index.js retains one diagnostic.
+Node syntax checks alone are not treated as security analysis. Four focused rules
+are limited coverage, not full CodeQL equivalence. The same rules rescan every
+equivalent copy; any remaining error/finding stays blocking. No application file,
+rule set, directory exclusion or risk acceptance is changed. The remaining full-
+file cause is not fully minimized and still requires complementary work.
 
 CODEQL AND PRIVATE-INFORMATION TRIAGE
 Alert19's URL-like replacement is test-only HTML comparison normalization, not a
@@ -101,7 +101,21 @@ The new workflow runs regression tests for report policy before scanner executio
 Three additional medium-labelled Dependabot warnings in PR18's new configuration
 were corrected with an explicit seven-day cooldown for routine version updates.
 Security updates are not delayed by this option. Existing production workflows
-remain unchanged. The existing 22 findings remain visible and blocking.
+remain unchanged. Nineteen operational findings remain visible and blocking.
+
+SUBSEQUENT CONTROLLED STAGE
+Three validation-only action pins are now applied;15 operational pins remain in
+unapplied proposals. See proposals/IMPACT.txt for exact scope and token/credential
+patch impact. Existing Pages and Azure workflows remain unchanged. Nine official
+refs were reverified. Therefore the old22 workflow findings reduce to19.
+Scanner-only AST-equivalent formatting now rescans all three affected sources;
+the two compact-ternary files scan without errors and detect all four injected
+unsafe sentinels. build-search-index.js retains one blocking parser diagnostic.
+Acorn/astring are pinned in a scanner-only lockfile and audited separately. The
+normalizer preserves AST values (including raw tagged-template semantics), does
+not modify application files, refuses unreviewed diagnostics or changed rule sets,
+and never converts a failed rescan into success. No acceptance/exclusion is added.
+The historical baseline stays accepted:false and backend audit stays red.
 
 APPROVALS NEEDED
 Historical-baseline acceptance, any coverage exception, and applying operational

@@ -24,3 +24,12 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     open-pull-requests-limit: 1
+  - package-ecosystem: npm
+    directory: /.security
+    target-branch: Dev
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 1
+    groups:
+      scanner-compatible:
+        update-types: [minor, patch]
