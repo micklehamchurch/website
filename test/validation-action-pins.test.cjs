@@ -1,0 +1,7 @@
+'use strict';
+const{test}=require('node:test'),assert=require('node:assert/strict'),normalize=require('./helpers/validation-action-pins.cjs');
+const file='.github/workflows/production-validation.yml';
+test('only the three approved validation action refs normalize to their original tags',()=>{for(const[ref,tag]of [['actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4','actions/checkout@v4'],['actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4','actions/setup-node@v4'],['actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6','actions/upload-artifact@v6']])assert.equal(normalize(file,'        uses: '+ref),'        uses: '+tag);});
+test('unknown replacement SHA remains a detectable workflow change',()=>{const text='        uses: actions/checkout@'+'a'.repeat(40)+' # v4';assert.equal(normalize(file,text),text);assert.notEqual(normalize(file,text),'        uses: actions/checkout@v4');});
+test('permissions, triggers and credential changes are never normalized',()=>{const text='permissions:\n  contents: write\non: push\n          persist-credentials: true';assert.equal(normalize(file,text),text);});
+test('publishing/deployment workflows receive no snapshot exception',()=>{const text='        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4';assert.equal(normalize('.github/workflows/build-content.yml',text),text);assert.equal(normalize('.github/workflows/deploy-azure-function.yml',text),text);});
