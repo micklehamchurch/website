@@ -230,7 +230,7 @@ jobs:
       pages: write
       actions: read
       id-token: write
-    if: github.repository == 'micklehamchurch/website' && github.ref == 'refs/heads/Dev' && (vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.prepare_only == true)) && inputs.recovery_run == ''
+    if: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[no-deploy:pr18-security]')) && (github.repository == 'micklehamchurch/website' && github.ref == 'refs/heads/Dev' && (vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.prepare_only == true)) && inputs.recovery_run == '') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -241,6 +241,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -436,6 +437,7 @@ jobs:
         run: node build-favicon-references.cjs
       - name: Commit generated website files
         env:
+          GH_TOKEN: ${{ github.token }}
           ARTIFACT_ENABLED: 'true'
         run: |
           git config user.name "github-actions[bot]"
@@ -453,7 +455,24 @@ jobs:
             echo "Generated website files are already current."
           else
             git commit -m "Build Dev website content [skip pages]"
-            git push origin HEAD:Dev
+            set +x
+            remote="$(git remote get-url origin)"
+            case "$remote" in
+              https://github.com/micklehamchurch/website|https://github.com/micklehamchurch/website.git) ;;
+              *) echo "Unexpected publishing destination" >&2; exit 1 ;;
+            esac
+            auth_helper="$(mktemp "$RUNNER_TEMP/church-askpass.XXXXXX")"
+            chmod 700 "$auth_helper"
+            trap 'rm -f -- "$auth_helper"' EXIT
+            cat > "$auth_helper" <<'ASKPASS'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' 'x-access-token' ;;
+            *Password*) printf '%s\n' "$GH_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          ASKPASS
+            GIT_ASKPASS="$auth_helper" GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c http.extraheader= push origin HEAD:Dev
           fi
       - name: Package and verify approved public output
         env:

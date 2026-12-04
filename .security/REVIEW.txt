@@ -1,82 +1,65 @@
-PR18 CONTROLLED OPERATIONAL REMEDIATION — 4 DECEMBER 2026
+PR18 CONTROLLED PREPARATION — 4 DECEMBER2026 — DO NOT MERGE YET
 
 APPLIED ON PREPARATION BRANCH ONLY
-All18 original moving action references are pinned to verified official release
-commits: three validation references and15 operational references (Pages8, Azure7).
-All nine distinct refs were reverified against official repositories/releases.
-No action version, input, event, environment, job guard or deployment target changes.
-Pages root now grants contents:read; its combined writer/build/deploy job explicitly
-retains the SAME required contents/pages/id-token write and actions read permissions.
-Restore permissions and Azure OIDC environment/claims are unchanged. YAML comparison
-proves all effective job permissions and all other operational behavior unchanged.
-The combined Pages job remains privileged; this is scope reduction, not job isolation.
+All18 original action references are pinned to nine verified official release
+commits. Pages root is contents:read; its combined job retains only its existing
+required contents/pages/id-token write and actions read grants. Azure OIDC grants,
+environment, App permissions and deployment targets are unchanged.
 
-UNAPPLIED CREDENTIAL CORRECTION — MEDIUM FINDING REMAINS
-Pages checkout still persists its token because the generated-content writer uses
-git push to Dev. Sanitized artifacts exclude .git; no credential exposure is observed.
-Disabling persistence alone would break the writer. The prior exact alternative
-askpass/writer patch is retained for review, not applied: there is no verified real
-isolated authenticated writer/App test. No live App credential, permission, writer
-or production deployment was used to test it. Stop this correction until that test
-or a separately approved controlled deployment can establish compatibility.
+CREDENTIAL PERSISTENCE CORRECTED
+Pages checkout now disables persistence. Generated-content writes retain the same
+job token via writer-step-only GH_TOKEN/askpass, exact remote allowlist, disabled
+per-command stored helpers/headers, and EXIT cleanup. The helper contains an env
+reference, never the actual token. The existing commit message and Dev destination
+are unchanged. Real isolated private-repository Ubuntu run47341767391 passed9
+assertions for authenticated push/read-back, no-change, rejected stale/missing-token/
+wrong-destination operations and cleanup. Zero captured credential matches, zero
+artifacts. This tests the generated-content writer, not a new real Entra/App session.
+The combined privileged job still exposes its job token to trusted job code; removing
+Git persistence does not isolate build/writer/deployer into separate jobs.
 
-MERGE-TIME DEPLOYMENT BLOCKER
-Preparation-branch push/PR checks cannot trigger operational jobs: those are Dev-only
-and retain their repository/ref guards. HOWEVER, merging the changed Azure workflow
-filename into Dev matches its existing push path and would start Azure deployment.
-Dev backend source is not established as identical to the separately approved live
-backend (including deferred Calendar behavior). Pages' own workflow change also
-matches its publishing path. Do not merge PR18 without a separately approved method
-to prevent unintended deployment and validate the privileged operational changes.
-Do not bypass checks or silently change triggers. No production job was run here.
+SCOPED DEPLOYMENT VETO
+Only Pages' combined build/writer/deployer and Azure's deploy job gain an additional
+AND veto for push head messages containing [no-deploy:pr18-security]. Original
+repository/ref/readiness conditions remain. Events, validation, OIDC and manual
+Pages recovery are unchanged. No workflow is disabled and no permission added.
+Private rehearsal run47341934745 proves marked push skips guarded operation while
+validation runs; preceding unmarked push runs it. Local contracts protect the exact
+conditions and credential hunks. No security workflow uses the marker. It examines
+only the current head message, never ancestors, PR body or persistent state; a later
+ordinary commit does not inherit it. Deliberate marker reuse is a deployment veto,
+not permission to deploy or bypass security. Never use [skip ci] for this operation.
 
-SOURCE COVERAGE — ALL THREE KNOWN PARSER GAPS REPAIRED
-Semgrep CE1.188.0 mishandles compact ternaries and HTML-comment regex literals in
-valid JavaScript. Acorn/astring temporary scanner copies repair the syntax surface;
-regexpp proves equivalent regex matching AST/flags, and full JS AST comparison
-preserves values and raw tagged-template semantics. The two regex spellings change
-only in temporary scanner copies, never application code. Regex.source spelling in
-the copies differs; the four fixed reviewed rules do not inspect that representation.
-A rule-file hash guard requires renewed review if rules change. Every affected file
-is rescanned with all four rules, with strict file count, exit and error checks.
-All12 unsafe sentinels across all three files are detected. Any new diagnostic,
-remaining error or actual finding blocks. No directory exclusion or exception.
-These focused rules complement security review; they are not complete CodeQL parity.
+HISTORICAL VERIFIER — BLOCKING, ACCEPTANCE DISABLED
+See HISTORICAL-VERIFIER-DISPOSITION.txt. The exact tuple remains accepted:false.
+Reviewed code and retained deployed package have no active reference; external
+reuse is unknown. Explicit owner assessment/disposition is still required. New
+and copied exposures remain blocking. No values/blanket ignores are added.
 
-HISTORICAL VERIFIER — EXACT BASELINE, ACCEPTANCE DISABLED
-known-findings.json records only the original immutable commit/file/rule/line tuple
-and fingerprint, not the value. accepted:false keeps it blocking. Policy tests reject
-wildcards/duplicates and classify changed tuple fields or copied/new exposures as
-new blocking findings. The current runtime has no old verifier file/references and
-uses Entra/API authorization; this obsolete verifier cannot authenticate through
-the reviewed current code. This does not prove the underlying password was never
-reused elsewhere. No authentication attempt or cracking was performed. Owner must
-confirm retirement/reuse; rotate any still-active/reused credential if identified.
-Baselining is not rotation, revocation or erasure. Explicit disposition still needed.
+BACKEND ADVISORY — MODERATE, OPEN AND BLOCKING
+BACKEND-XML-20261204 remains riskAccepted:false and active backend audit stays red.
+Dev source resolves parser5.11.2; the retained approved deployed package has5.12.0.
+The tested5.12.1 proposal is preserved separately, NOT applied to backend source
+or included as patch payload in this PR's current diff. Its earlier Ubuntu proof
+remains249 API tests,4 bounded XML tests, clean audit and88 preserved backend files.
+Future production remediation must use the deployed package/lockfile as baseline,
+preserve live Calendar/timers and obtain explicit package/deployment approval.
+No backend source/package/lock/config or production service is changed by this PR.
 
-BACKEND — OPEN, MODERATE AND BLOCKING
-BACKEND-XML-20261204 remains open and riskAccepted:false. Active source npm audit
-still reports fast-xml-parser5.11.2. No production/backend source manifest or lockfile
-has been modified. A separate UNAPPLIED manifest/lockfile patch under proposals/
-backend-xml pins5.12.1 and changes only its five related XML runtime packages.
-The isolated fixture tests do not deploy or use production credentials. Its clean
-audit does not suppress the active backend audit. See BACKEND-XML-PLAN.txt for the
-compatibility/security/API/Linux-package and explicit deployment approval gates.
-The separately deployed package's version must be established from its verified
-backup before creating an actual live-based backend release.
-
-PRIVACY AND OTHER FINDINGS
+SOURCE COVERAGE AND PRIVACY
+All3 Semgrep parsing gaps are repaired by scanner-only, AST/regex-equivalent copies
+under the fixed-rule hash guard. No application change or directory exclusion.
+All12 unsafe sentinels are detected. Fail-closed policies retain any new diagnostic,
+finding or infrastructure error. Four focused rules do not provide full CodeQL parity.
 Fourteen internal-note fields, six unpublished records and identity data remain in
-public source/history, although sanitized Pages excludes them. No values are added
-to this PR's reports. Privacy owner should assess exposure/caches and active reuse.
-CodeQL alert19 remains a proposed test-only normalization false positive; no alert
-is dismissed. No history rewrite, credential rotation or risk acceptance is enacted.
-Raw scanner/API output stays in restricted temporary reports outside source; only
-allowlisted counters reach CI. No report/artifact uploads or paid security services.
-Keep the Actions paid budget0. Free scanners work locally/private repositories.
+previously public source/history, although sanitized Pages excludes them. No values
+are added to this PR/reports. Privacy owner must assess past exposure/caches/reuse.
+CodeQL alert19's test-only normalization disposition remains proposed, not dismissed.
+Raw scanner outputs remain outside source; only safe counters reach CI; no uploads.
+No paid services/trials activated; retain paid Actions budget0.
 
-REVIEW STATUS
-Operational pins/root scoping and full known parser coverage are resolved locally.
-Historical acceptance, credential persistence and active backend advisory remain.
-Checks are deliberately red until findings are resolved or explicitly accepted.
-NO-GO for merging/visibility change; GO for owner review of this preparation only.
+APPROVAL GATES
+Security remains red for historical disposition and the active backend advisory.
+Do not bypass checks/branch protection. Before any merge, approve the exact final
+head, require green checks and use the documented marked normal merge. No production
+authentication/deployment/visibility/settings change is authorized by this PR alone.

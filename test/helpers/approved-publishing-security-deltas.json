@@ -1,0 +1,27 @@
+[
+  {
+    "file": ".github/workflows/build-content.yml",
+    "before": "    if: github.repository == 'micklehamchurch/website' && github.ref == 'refs/heads/Dev' && (vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.prepare_only == true)) && inputs.recovery_run == ''",
+    "after": "    if: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[no-deploy:pr18-security]')) && (github.repository == 'micklehamchurch/website' && github.ref == 'refs/heads/Dev' && (vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.prepare_only == true)) && inputs.recovery_run == '') }}"
+  },
+  {
+    "file": ".github/workflows/build-content.yml",
+    "before": "          fetch-depth: 0\n      - name: Set up Node.js",
+    "after": "          fetch-depth: 0\n          persist-credentials: false\n      - name: Set up Node.js"
+  },
+  {
+    "file": ".github/workflows/build-content.yml",
+    "before": "      - name: Commit generated website files\n        env:\n          ARTIFACT_ENABLED:",
+    "after": "      - name: Commit generated website files\n        env:\n          GH_TOKEN: ${{ github.token }}\n          ARTIFACT_ENABLED:"
+  },
+  {
+    "file": ".github/workflows/build-content.yml",
+    "before": "            git push origin HEAD:Dev",
+    "after": "            set +x\n            remote=\"$(git remote get-url origin)\"\n            case \"$remote\" in\n              https://github.com/micklehamchurch/website|https://github.com/micklehamchurch/website.git) ;;\n              *) echo \"Unexpected publishing destination\" >&2; exit 1 ;;\n            esac\n            auth_helper=\"$(mktemp \"$RUNNER_TEMP/church-askpass.XXXXXX\")\"\n            chmod 700 \"$auth_helper\"\n            trap 'rm -f -- \"$auth_helper\"' EXIT\n            cat > \"$auth_helper\" <<'ASKPASS'\n          #!/bin/sh\n          case \"$1\" in\n            *Username*) printf '%s\\n' 'x-access-token' ;;\n            *Password*) printf '%s\\n' \"$GH_TOKEN\" ;;\n            *) exit 1 ;;\n          esac\n          ASKPASS\n            GIT_ASKPASS=\"$auth_helper\" GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c http.extraheader= push origin HEAD:Dev"
+  },
+  {
+    "file": ".github/workflows/deploy-azure-function.yml",
+    "before": "    if: needs.validate-and-test.outputs.deploy-ready == 'true' && github.ref == 'refs/heads/Dev'",
+    "after": "    if: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[no-deploy:pr18-security]')) && (needs.validate-and-test.outputs.deploy-ready == 'true' && github.ref == 'refs/heads/Dev') }}"
+  }
+]
