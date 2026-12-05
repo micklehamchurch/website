@@ -2,6 +2,21 @@
   "version": 1,
   "items": [
     {
+      "id": "pews-news:2026-12-06",
+      "kind": "pews-news",
+      "title": "Pews News — 6 December 2026",
+      "date": "2026-12-06",
+      "summary": "Christingle, Christmas Fair and our new website.",
+      "url": "pews-news/2026-12-06.html",
+      "image": {
+        "src": "assets/images/news-artwork/pews-christmas-fair-2026-12-06-1280.webp",
+        "small": "assets/images/news-artwork/pews-christmas-fair-2026-12-06-640.webp",
+        "width": 1280,
+        "height": 698,
+        "alt": "Original Christmas Fair illustration from Pews News, 6 December 2026"
+      }
+    },
+    {
       "id": "pews-news:2026-11-29",
       "kind": "pews-news",
       "title": "Pews News — 29 November 2026",

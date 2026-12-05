@@ -1,0 +1,292 @@
+{
+  "date": "2026-12-06",
+  "homeSummary": "Christingle, Christmas Fair and our new website.",
+  "subtitle": "The Second Sunday of Advent",
+  "readings": "Isaiah 60.19-20 and John 8.12",
+  "collect": "Almighty God, purify our hearts and minds that when your son Jesus Christ comes again as judge and saviour we may be ready to receive him, who is our Lord and our God. Amen.",
+  "services": [
+    {
+      "time": "9.45am till 10.45am",
+      "title": "Christingle Craft Workshop",
+      "place": "in church"
+    },
+    {
+      "time": "11am",
+      "title": "Family Service",
+      "place": "in church"
+    }
+  ],
+  "editionArt": {
+    "image": "fair"
+  },
+  "zoom": {
+    "url": "https://us02web.zoom.us/j/81268126840?pwd=pBJqKgCS9Rm73Hm5JYrBUV8azuwjWZ.1",
+    "meeting": "812 6812 6840",
+    "passcode": "221883",
+    "phones": [
+      "0131 460 1196",
+      "0208 080 6591",
+      "0203 481 5237",
+      "0203 481 5240",
+      "0203 901 7895"
+    ],
+    "image": "zoom",
+    "intro": "If you are zooming, please try and join at least five minutes before the service is due to start; the codes are set out below",
+    "dialIn": "If you would prefer to dial in on your telephone, call any of the numbers below to listen to the service: there will be a recorded message and you will be asked to enter the Meeting ID and then the Passcode."
+  },
+  "heroImage": "assets/images/about/church-hero.webp",
+  "sourcePages": 4,
+  "sections": [
+    {
+      "id": "weeks-ahead",
+      "title": "The Weeks Ahead….",
+      "layout": "timeline",
+      "notices": [
+        {
+          "title": "Christingle Craft Workshop and Family Service",
+          "when": "Sunday 6th December — workshop at 9.45am till 10.45am in church followed by the service at 11am.",
+          "paragraphs": [
+            "All families are welcome to come and make their Christingles and enjoy Christmas crafts and worship together.",
+            "The workshop is free but please book with Francesca on franikins@hotmail.co.uk to help us plan for numbers and supplies."
+          ],
+          "sourcePage": 1,
+          "image": "christingle",
+          "placement": "sidebar",
+          "featured": true,
+          "dates": [
+            "2026-12-06"
+          ]
+        },
+        {
+          "title": "RGS-Surrey Hills School Carol services",
+          "when": "Monday 7th December at 6pm and Friday 11th December at 11am",
+          "paragraphs": [
+            "RGS-Surrey Hills School hold their Carol services in church."
+          ],
+          "sourcePage": 2,
+          "image": "school-carols",
+          "dates": [
+            "2026-12-07",
+            "2026-12-11"
+          ]
+        },
+        {
+          "title": "Monday evening Bible study",
+          "when": "Monday 7th December at 7.45pm until 9pm",
+          "paragraphs": [
+            "The Monday evening Bible study group meets at Westhumble Chapel for the fourth session of the Advent Study. Please contact Amanda on aewadsworth@hotmail.com if you would like more information about joining this group."
+          ],
+          "sourcePage": 2,
+          "dates": [
+            "2026-12-07"
+          ]
+        },
+        {
+          "title": "Thursday morning Bible Study",
+          "when": "Thursday 10th December at 11am for 11.30am start until 12.30pm",
+          "paragraphs": [
+            "The Thursday morning Bible Study group meets at Westhumble Chapel for the last session of this term. If you would like to join this group, please email admin@micklehamchurch.org.uk or call Alison Wood on 01372 376443 or 07905 985928."
+          ],
+          "sourcePage": 2,
+          "dates": [
+            "2026-12-10"
+          ]
+        },
+        {
+          "title": "Christmas Craft Fair",
+          "when": "Saturday 12th December from 2pm till 4pm",
+          "paragraphs": [
+            "Christmas Craft Fair at Westhumble Chapel. Lots of stalls and refreshments including mulled wine, everyone welcome to come along and enjoy good company and some Christmas shopping opportunities from local makers.",
+            "Homemade honey; handmade crafts; tombola & raffle; mulled wine; handmade chocolates; Alison’s quilts; garden shed."
+          ],
+          "sourcePage": 2,
+          "image": "fair-notice",
+          "dates": [
+            "2026-12-12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates-ahead",
+      "title": "SOME DATES FOR YOUR DIARIES……",
+      "layout": "grid",
+      "notices": [
+        {
+          "title": "Advent window at 51 degrees North",
+          "when": "Sunday 13th December at 5pm",
+          "paragraphs": [
+            "Come and see the Advent window at 51 degrees North, London Road, Mickleham with carol singing and refreshments."
+          ],
+          "sourcePage": 3,
+          "image": "advent-window",
+          "dates": [
+            "2026-12-13"
+          ]
+        },
+        {
+          "title": "A Reflective Christmas service",
+          "when": "Monday 14th December at 7pm for 7.30pm",
+          "paragraphs": [
+            "A Reflective Christmas service in church. A service of calm, time and space. More information on page 5 of the December Parish Magazine.",
+            "Please note: refreshments will be served from 7pm and the service will start at 7.30pm."
+          ],
+          "sourcePage": 3,
+          "dates": [
+            "2026-12-14"
+          ]
+        },
+        {
+          "title": "Carol singing in the Chapel ruins",
+          "when": "Tuesday 15th December at 6pm",
+          "paragraphs": [
+            "Carol singing in the Chapel ruins opposite Chapel Farm, Westhumble. Singing is followed by mulled wine and mince pies at the farm with a collection for the Gambian Horse and Donkey Trust. If wet, singing will be in the barn."
+          ],
+          "sourcePage": 3,
+          "image": "carol-singers",
+          "dates": [
+            "2026-12-15"
+          ]
+        },
+        {
+          "title": "Carol singing round the local pubs",
+          "when": "Friday 18th December from 7.15pm",
+          "paragraphs": [
+            "Come and sing carols, beginning at 7.15pm at The Stepping Stones in Westhumble, then in Mickleham: 8pm at The Running Horses and concluding at 8.45pm at King William IV. All welcome to join at any of the locations."
+          ],
+          "sourcePage": 3,
+          "dates": [
+            "2026-12-18"
+          ]
+        },
+        {
+          "title": "Candlelit Carol service",
+          "when": "Sunday 20th December at 6.30pm",
+          "paragraphs": [
+            "Candlelit Carol service in church."
+          ],
+          "sourcePage": 3,
+          "dates": [
+            "2026-12-20"
+          ]
+        },
+        {
+          "title": "Christmas Eve Crib Service",
+          "when": "Thursday 24th December at 4pm",
+          "paragraphs": [
+            "Christmas Eve Crib Service in Westhumble Fields. Meet at the top of Adlers Lane for the procession. All are welcome. Dress warmly and wear suitable footwear for the field."
+          ],
+          "sourcePage": 3,
+          "image": "nativity",
+          "dates": [
+            "2026-12-24"
+          ]
+        }
+      ]
+    }
+  ],
+  "foodbank": {
+    "sourcePage": 3,
+    "intro": "Thank you so much for your continued kindness and support. Here are some suggested items that are needed this week:",
+    "items": [
+      "Tinned Custard",
+      "Tinned Meat (preferably chicken or beef)",
+      "Both Christmassy and non-Christmassy Biscuits",
+      "Shampoo",
+      "Chocolate Bars",
+      "Fruit Juice",
+      "Christmas puddings, cakes, chocolate, mince pies (best before 25/12)"
+    ],
+    "note": "Please note: we’ve been incredibly fortunate to receive so many generous donations of pasta this year, so we’re well stocked for the time being!",
+    "donations": "You can drop donations off in Church on Sunday morning, at the monthly Chapel Coffee morning (10am to 12noon), at The Stepping Stones pub, or at any time at any of the usual locations in Mickleham and Westhumble, details in the Parish Magazine.",
+    "image": "foodbank"
+  },
+  "features": [
+    {
+      "id": "new-website",
+      "title": "Our new church website now LIVE!",
+      "image": "website",
+      "sourcePage": 2,
+      "paragraphs": [
+        "We are delighted to announce that our brand-new church website is officially live! Whether you are a regular member of our congregation or a visitor looking to find out more about St Michael & All Angels, our new online home has been designed to keep our community connected.",
+        "Take a look: http://mickleham.church. A special thank you to Eduard for all his hard work in making this possible. We’d be delighted to hear your feedback! AVB@micklehamchurch.org.uk",
+        "KELVIN PRITCHARD - Audio Visuals | Mickleham Church"
+      ],
+      "links": [
+        {
+          "label": "Visit our new church website",
+          "url": "https://mickleham.church/"
+        }
+      ]
+    },
+    {
+      "id": "christmas-services",
+      "title": "Christmas services and related events",
+      "image": "advent-banner",
+      "sourcePages": [
+        2,
+        3
+      ],
+      "paragraphs": [
+        "There is a flyer with a full list of the dates of all the Christmas services and related events for this year on the Welcome table at the back of the church. Do take one as you come into or leave church."
+      ]
+    },
+    {
+      "id": "altar-candles",
+      "title": "Altar candles",
+      "image": "candles",
+      "sourcePage": 4,
+      "paragraphs": [
+        "We have the ends of some of the altar candles which are now too short for the church candlesticks but still suitable for use at home or for Christmas decorations. If you would like some of these, please have a word with Lucy at church on Sunday, or email Alison on admin@micklehamchurch.org.uk. A small donation would be appreciated."
+      ]
+    },
+    {
+      "id": "breakfast-dates",
+      "title": "Please note",
+      "sourcePage": 4,
+      "paragraphs": [
+        "No T@3 in December or Women’s Breakfast in December or January.",
+        "Next Men’s Breakfast on Saturday 23rd January 2027."
+      ]
+    },
+    {
+      "id": "snowman-concert",
+      "title": "Snowman Concert — postponed to Sunday 3 January 2027 at 4pm",
+      "sourcePage": 4,
+      "paragraphs": [
+        "Due to illness among several of the musicians the Snowman Concert has been postponed till 4pm on Sunday 3rd January. Please make a note of the new date in your 2027 diary."
+      ]
+    },
+    {
+      "id": "poppy-appeal",
+      "title": "POPPY APPEAL for Remembrance",
+      "sourcePage": 4,
+      "paragraphs": [
+        "The cash collection for the Poppy Appeal from St Michael's church was £168.90. This will be sent to the Royal British Legion together with any donations made by card on the payment machine. Many thanks to Jane Appleton for organizing this for our community once again."
+      ]
+    },
+    {
+      "id": "safeguarding-audit",
+      "title": "SAFEGUARDING AUDIT SURVEY NOW OPEN",
+      "sourcePage": 4,
+      "paragraphs": [
+        "As part of the Church of England's independent safeguarding audit programme, the Diocese of Guildford and Guildford Cathedral are being audited by safeguarding specialists, INEQE. You can find out more about the audit on the diocesan website.",
+        "As part of this process, INEQE wants to hear directly from people across our parish communities about how we create environments where people feel safe, valued and respected.",
+        "The audit will help identify strengths in our safeguarding practice, as well as opportunities to learn, improve and build on what we do well.",
+        "There are separate survey links for different groups, including clergy and church staff, church members, those who attend parish activities, children and young people, and victims and survivors. The surveys are anonymous and confidential, and we encourage everyone to participate openly and honestly.",
+        "Survey links can be found here and will remain open until 1 January 2027.",
+        "If you have any questions about the audit, please contact the diocesan safeguarding team at ineqe@cofeguildford.org.uk"
+      ],
+      "links": [
+        {
+          "label": "You can find out more about the audit on the diocesan website",
+          "url": "https://www.cofeguildford.org.uk/ineqe-safeguarding-audit"
+        },
+        {
+          "label": "Survey links can be found here",
+          "url": "https://ineqe.com/churchofengland/guildford/"
+        }
+      ]
+    }
+  ]
+}

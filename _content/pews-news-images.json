@@ -531,5 +531,91 @@
       "alt": "A gift-filled shoebox",
       "sourcePage": 4
     }
+  },
+  "2026-12-06": {
+    "zoom": {
+      "src": "assets/images/pews-news/2026-12-06/zoom.webp",
+      "width": 256,
+      "height": 223,
+      "alt": "Joining the service on a laptop",
+      "sourcePage": 1
+    },
+    "fair": {
+      "src": "assets/images/pews-news/2026-12-06/fair.webp",
+      "width": 960,
+      "height": 524,
+      "alt": "Chapel Christmas Fair on December 12th from 2pm",
+      "sourcePage": 1
+    },
+    "christingle": {
+      "src": "assets/images/pews-news/2026-12-06/christingle.webp",
+      "width": 180,
+      "height": 180,
+      "alt": "A Christingle orange and candle",
+      "sourcePage": 1
+    },
+    "fair-notice": {
+      "src": "assets/images/pews-news/2026-12-06/fair-notice.webp",
+      "width": 568,
+      "height": 308,
+      "alt": "Christmas Fair stalls and refreshments",
+      "sourcePage": 2
+    },
+    "school-carols": {
+      "src": "assets/images/pews-news/2026-12-06/school-carols.webp",
+      "width": 285,
+      "height": 204,
+      "alt": "A group singing Christmas carols",
+      "sourcePage": 2
+    },
+    "website": {
+      "src": "assets/images/pews-news/2026-12-06/website.webp",
+      "width": 960,
+      "height": 523,
+      "alt": "The church website on a laptop",
+      "sourcePage": 2
+    },
+    "advent-banner": {
+      "src": "assets/images/pews-news/2026-12-06/advent-banner.webp",
+      "width": 960,
+      "height": 283,
+      "alt": "Advent candles, robins and winter greenery",
+      "sourcePage": 2
+    },
+    "carol-singers": {
+      "src": "assets/images/pews-news/2026-12-06/carol-singers.webp",
+      "width": 384,
+      "height": 394,
+      "alt": "Carol singers with songbooks",
+      "sourcePage": 3
+    },
+    "foodbank": {
+      "src": "assets/images/pews-news/2026-12-06/foodbank.webp",
+      "width": 322,
+      "height": 259,
+      "alt": "A Christmas food donation box",
+      "sourcePage": 3
+    },
+    "advent-window": {
+      "src": "assets/images/pews-news/2026-12-06/advent-window.webp",
+      "width": 324,
+      "height": 456,
+      "alt": "A Nativity stained glass window",
+      "sourcePage": 3
+    },
+    "nativity": {
+      "src": "assets/images/pews-news/2026-12-06/nativity.webp",
+      "width": 530,
+      "height": 565,
+      "alt": "Mary, Joseph and Jesus in the stable",
+      "sourcePage": 3
+    },
+    "candles": {
+      "src": "assets/images/pews-news/2026-12-06/candles.webp",
+      "width": 960,
+      "height": 317,
+      "alt": "Candles and Christmas greenery",
+      "sourcePage": 4
+    }
   }
 }

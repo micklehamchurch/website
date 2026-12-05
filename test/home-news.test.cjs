@@ -8,13 +8,13 @@ const feed = require('../news-feed.json');
 
 test('From Our Parish shows the approved cards in order using current canonical links', () => {
   const html = render(feed, readService());
-  const artwork = 'assets/images/news-artwork/pews-advent-2026-11-29-640.webp';
-  assert.ok(html.includes('href="pews-news/2026-11-29.html" aria-label="Read the latest Pews News"><img src="' + artwork + '"'));
+  const artwork = 'assets/images/news-artwork/pews-christmas-fair-2026-12-06-640.webp';
+  assert.ok(html.includes('href="pews-news/2026-12-06.html" aria-label="Read the latest Pews News"><img src="' + artwork + '"'));
   assert.ok(fs.existsSync(artwork));
   const visible = [...html.matchAll(/<article class="parish-card"(?:(?! hidden)[^>])*?>[\s\S]*?<h3>[\s\S]*? (Latest Service|Pews News|Parish Magazine|Remembrance Sunday)<\/h3>/g)].map(match => match[1]);
   assert.deepEqual(visible, ['Latest Service', 'Pews News', 'Parish Magazine', 'Remembrance Sunday']);
-  assert.match(html, /pews-news\/2026-11-29\.html/);
-  assert.match(html, /29 November 2026 · Advent worship and Christmas celebrations\./);
+  assert.match(html, /pews-news\/2026-12-06\.html/);
+  assert.match(html, /6 December 2026 · Christingle, Christmas Fair and our new website\./);
   assert.match(html, /December 2026 · Christmas services and village news\./);
   assert.doesNotMatch(html, /pews-news\/2026-11-01\.html/);
   assert.match(html, /parish-magazine\.html#previous-editions/);
