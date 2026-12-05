@@ -170,8 +170,10 @@
       if(single)navigationRow.after(utilitiesRow);
       else utilitiesRow.after(navigationRow);
     }
-    // Two 44px targets, their 4px gap and clearance from the first utility.
-    const mobileRoom=portraitPhone.matches&&searchLink.getBoundingClientRect().left-wrap.getBoundingClientRect().left>=98;
+    // Count the 44px social targets, their 4px gaps and utility clearance.
+    const socialCount=header.querySelectorAll('.header-social-link').length;
+    const socialWidth=socialCount*44+Math.max(0,socialCount-1)*4+6;
+    const mobileRoom=portraitPhone.matches&&searchLink.getBoundingClientRect().left-wrap.getBoundingClientRect().left>=socialWidth;
     const mobileChanged=header.classList.contains('has-mobile-socials')!==mobileRoom;
     header.classList.toggle('has-mobile-socials',mobileRoom);
     document.documentElement.classList.toggle('has-full-header',full);

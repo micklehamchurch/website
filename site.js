@@ -1,20 +1,25 @@
 const officialYouTubeChannel = 'https://www.youtube.com/@stmichaelandallangelschurc3012';
-// Add future confirmed accounts here, with their own accessible name and inline icon.
+// Confirmed church accounts shared by the public header and footer.
 const socialLinks = [{
+  name: 'Facebook',
+  url: 'https://www.facebook.com/people/St-Michael-and-All-Angels-Church-Mickleham/100067897223882/',
+  label: 'St Michael & All Angels Church on Facebook (opens in a new tab)',
+  icon: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="#0866ff" d="M24 12a12 12 0 1 0-13.875 11.855v-8.386H7.078V12h3.047V9.356c0-3.007 1.792-4.668 4.533-4.668 1.312 0 2.685.234 2.685.234v2.953H15.83c-1.49 0-1.955.925-1.955 1.874V12h3.328l-.532 3.469h-2.796v8.386A12.003 12.003 0 0 0 24 12Z"/></svg>'
+}, {
+  name: 'Instagram',
+  url: 'https://www.instagram.com/micklehamchurch/',
+  label: 'St Michael & All Angels Church on Instagram (opens in a new tab)',
+  icon: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'
+}, {
   name: 'YouTube',
   url: officialYouTubeChannel,
   label: 'St Michael & All Angels Church on YouTube (opens in a new tab)',
   icon: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z"/></svg>'
 }];
 
-const headerSocialLinks = [{
-  name: 'Instagram',
-  url: 'https://www.instagram.com/micklehamchurch/',
-  label: 'St Michael & All Angels Church on Instagram (opens in a new tab)',
-  icon: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'
-}, socialLinks[0]];
+const headerSocialLinks = socialLinks;
 const headerSocials = `<div class="header-socials" role="group" aria-label="Social media">
-  ${headerSocialLinks.map(link => `<a class="header-social-link header-social-${link.name.toLowerCase()}" href="${link.url}" target="_blank" rel="noopener noreferrer" aria-label="${link.label}">${link.icon}<span>${link.name}</span></a>`).join('')}
+  ${headerSocialLinks.map(link => `<a class="header-social-link header-social-${link.name.toLowerCase()}" href="${link.url}" target="_blank" rel="noopener noreferrer" aria-label="${link.label}" title="${link.label}">${link.icon}<span>${link.name}</span></a>`).join('')}
 </div>`;
 
 // Audited destinations shared by the desktop hub and mobile accordions.
@@ -71,7 +76,7 @@ const navigation = `
     </nav>
   </div>`;
 
-const socialArea = `<section class="footer-social" aria-labelledby="footer-social-title"><h2 id="footer-social-title">Follow St Michael &amp; All Angels</h2><ul class="social-links">${socialLinks.map(link => `<li><a class="social-link" href="${link.url}" target="_blank" rel="noopener noreferrer" aria-label="${link.label}">${link.icon}<span>${link.name}</span><span class="social-external" aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>`;
+const socialArea = `<section class="footer-social" aria-labelledby="footer-social-title"><h2 id="footer-social-title">Follow St Michael &amp; All Angels</h2><ul class="social-links">${socialLinks.map(link => `<li><a class="social-link" href="${link.url}" target="_blank" rel="noopener noreferrer" aria-label="${link.label}" title="${link.label}">${link.icon}<span>${link.name}</span><span class="social-external" aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>`;
 const footer = `
   <div class="container footer-grid">
     <div class="footer-identity"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true">✝</span><span><strong>ST MICHAEL &amp; ALL ANGELS</strong><small>MICKLEHAM &amp; WESTHUMBLE</small></span></a><p>A friendly church community in the heart of the Surrey Hills.</p>${socialArea}</div>
@@ -152,7 +157,7 @@ if (siteScript) {
   }
 
   const stateScript=document.createElement('script');
-  stateScript.src=new URL('public-header.js?v=20261121-stable-startup-1',siteScript.src).href;
+  stateScript.src=new URL('public-header.js?v=20261205-facebook-1',siteScript.src).href;
   stateScript.addEventListener('error', () => publicHeader?.setAttribute('data-header-fallback', ''), { once: true });
   document.head.append(stateScript);
   const landscapeStyles = document.createElement('link');

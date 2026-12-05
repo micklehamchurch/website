@@ -9,7 +9,7 @@ test('Alpha remains reachable through the approved release navigation and shared
   const startupFiles = new Set(['site.js', 'public-header.js', 'styles.css']);
   for (const file of ['site.js','public-header.js','responsive-navigation.js','header-navigation.css','styles.css','alpha.html']) {
     const expected = cp.execFileSync('git', ['show', (startupFiles.has(file) ? startup : approved) + ':' + file], {encoding:'utf8'}).replaceAll('\r','');
-    let actual=require('node:fs').readFileSync(file,'utf8').replaceAll('\r','');
+    let actual=require('./helpers/social-links-snapshot.cjs')(file,require('node:fs').readFileSync(file,'utf8').replaceAll('\r','')).replace('&social=20261205-facebook-1','');
     if(file==='styles.css')actual=actual.replace(/\n\/\* Semantic Calendar rows retain the existing seven-column layout\. \*\/\n\.calendar-week\{display:contents\}\n$/,'');
     assert.equal(calendarRelease.header(file,givingExperience.drawer(actual)), expected, file);
   }

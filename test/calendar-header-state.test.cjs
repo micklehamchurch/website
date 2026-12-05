@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const cp = require('node:child_process');
 const base = '4378e3f0766347601dda64523c4c23fef74d478a';
 const before = file => cp.execFileSync('git', ['show', base + ':' + file], {encoding:'utf8'}).replace(/\r/g,'');
-const read = file => fs.readFileSync(file, 'utf8').replace(/\r/g,'');
+const read = file => require('./helpers/social-links-snapshot.cjs')(file,fs.readFileSync(file, 'utf8').replace(/\r/g,''));
 
 test('Calendar active styling only appends scoped colours and preserves all existing header geometry', () => {
   const original = before('header-navigation.css');

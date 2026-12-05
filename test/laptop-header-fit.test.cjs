@@ -35,7 +35,7 @@ test('the steady desktop header release refreshes changed header asset cache key
   assert(read('build-typography-preview.js').includes('versionSiteScript(url, page)'));
   const version = '20261108-header-social-1';
   assert(read('site.js').includes('responsive-navigation.js?v=20261203-drawer-give-2'));
-  assert(read('site.js').includes('public-header.js?v=20261121-stable-startup-1'));
+  assert(read('site.js').includes('public-header.js?v=20261205-facebook-1'));
   assert(read('public-header.js').includes('header-search.js?v=20261110-header-scroll-1'));
   assert(read('public-header.js').includes('policies-navigation.css?v=' + version));
   assert(read('public-header.js').includes('policies-navigation.js?v=20261112-slim-header-1'));
@@ -46,11 +46,13 @@ test('header social links use the official destinations and accessible names in 
   const markup = runInNewContext(source + '\nheaderSocials;');
   const links = [...markup.matchAll(/href="([^"]+)" target="_blank" rel="noopener noreferrer" aria-label="([^"]+)"/g)];
   assert.deepEqual(links.map(link => link[1]), [
+    'https://www.facebook.com/people/St-Michael-and-All-Angels-Church-Mickleham/100067897223882/',
     'https://www.instagram.com/micklehamchurch/',
     'https://www.youtube.com/@stmichaelandallangelschurc3012',
   ]);
-  assert.match(links[0][2], /Instagram/);
-  assert.match(links[1][2], /YouTube/);
+  assert.match(links[0][2], /Facebook/);
+  assert.match(links[1][2], /Instagram/);
+  assert.match(links[2][2], /YouTube/);
 });
 
 test('the homepage bundle contains the same shared header rules as public pages', () => {
