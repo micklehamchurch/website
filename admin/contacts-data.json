@@ -182,7 +182,29 @@
       "name": "Caroline Jones",
       "phone": "07504 271376",
       "email": "carjones62@btinternet.com",
-      "status": "published"
+      "status": "published",
+      "photoFraming": {
+        "zoom": 1.71,
+        "x": 70,
+        "y": 36
+      },
+      "photo": {
+        "variants": [
+          {
+            "src": "assets/images/contacts/profiles/photo-3d883f9f-59ce-4e9a-9e24-a5b9a9aa2bfe-400.webp",
+            "width": 267,
+            "height": 400,
+            "bytes": 16186
+          },
+          {
+            "src": "assets/images/contacts/profiles/photo-3d883f9f-59ce-4e9a-9e24-a5b9a9aa2bfe-800.webp",
+            "width": 533,
+            "height": 800,
+            "bytes": 60438
+          }
+        ],
+        "position": "top"
+      }
     },
     {
       "id": "electoral-roll-officer",
