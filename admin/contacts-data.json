@@ -253,7 +253,29 @@
       "name": "Elaine Machin",
       "phone": "01372 724972",
       "email": "weddings@micklehamchurch.org.uk",
-      "status": "published"
+      "status": "published",
+      "photoFraming": {
+        "zoom": 1.81,
+        "x": 65,
+        "y": 26
+      },
+      "photo": {
+        "variants": [
+          {
+            "src": "assets/images/contacts/profiles/photo-7b9a018e-6a94-4156-82ad-46e9a15aa477-400.webp",
+            "width": 267,
+            "height": 400,
+            "bytes": 16234
+          },
+          {
+            "src": "assets/images/contacts/profiles/photo-7b9a018e-6a94-4156-82ad-46e9a15aa477-800.webp",
+            "width": 533,
+            "height": 800,
+            "bytes": 62590
+          }
+        ],
+        "position": "top"
+      }
     },
     {
       "id": "funeral-coordinator",
