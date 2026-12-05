@@ -3,5 +3,5 @@ The existing action/permission/credential and current-head deployment vetoes rem
 action-pinning.patch and operational-hardening.patch are historical preimages, NOT instructions to apply them again. Default-branch proposals are inactive review material, NOT deployed workflows.
 Safe future merge requires exact-head approval, genuinely green checks and normal merge title:
 Merge PR #18 security hardening [no-deploy:pr18-security]
-Verify both Azure deploy and combined Pages build/publish jobs skipped. Validation/security must not be skipped. Normal next commits and manual sanitized recovery remain available. Preserve App/OIDC grants and current source state, now including newer Manual Calendar edits.
+Verify both Azure deploy and combined Pages build/publish jobs skipped. Validation/security must not be skipped. Normal next commits and manual sanitized recovery remain available. Preserve App/OIDC grants and current source state, now including the owner-restored Google mode and latest legitimate synchronised edits.
 Rollback must retain BOTH deployment guards and current Calendar/content, using targeted reviewed commits; no force push or unrestricted Pages. Current-root recovery must be refreshed before any visibility change. No merge, visibility change, production deployment, paid service or retention deletion is authorised by this preparation alone.

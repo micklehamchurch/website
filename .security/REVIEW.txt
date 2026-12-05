@@ -2,7 +2,7 @@ PR18 PRIVATE-REPOSITORY SECURITY PREPARATION — 5 DECEMBER 2026
 DO NOT MERGE OR CHANGE VISIBILITY WITHOUT SEPARATE OWNER APPROVAL.
 
 CURRENT SOURCE AND PRODUCTION
-Preparation branch incorporates current Dev 666a1e0c12349d9418d96e56e565d6c31117d9b9 by a normal merge, preserving history. All latest Calendar interface, December Magazine and other content is retained. Newer owner Calendar changes selected Manual mode and saved 229 events; this PR preserves them, does not switch modes, and retains the prior successful 228-event Google digest/recovery. Google-only synchronisation and future mode transitions remain intact.
+Preparation branch incorporates current Dev 4b2488e506086d6d334dc5e99caf07833374bf81 by a normal merge, preserving history. All latest Calendar interface, December Magazine and other content is retained. Owner has restored Google mode; current source records lastGoogleAt 2026-12-05T15:45:09.737Z and digest d978312938b5400ad84d56e789e2167194629c9defaa53086180a62caa0007a7. This PR preserves the exact current Dev Calendar files and does not switch modes or restore old snapshots. Authenticated automatic-check status requires a fresh successful browser/API read. Google-only synchronisation and future mode transitions remain intact.
 Deployed backend is the independently verified 27a3c6b81f8d9a1abdde3a792db7861c4b95b875 package: parser5.12.1/builder1.3.2,23 functions. This PR does not rebuild or deploy it. Repository application source still differs from that controlled package; do not dispatch Azure as a validation test.
 
 APPROVED SECURITY CHANGES
@@ -23,7 +23,7 @@ Default main lacks the new version-update config/manual full-scan entry point. D
 14 private-note fields and6 unpublished records were historically public in Git. Pages allowlist excludes them, but private visibility cannot retract old copies/forks/caches. Privacy-owner assessment remains; no values, deletion or history rewrite in this PR.
 
 RELEASE / RECOVERY
-Latest current public recovery run47530598967 follows newer Calendar changes; refresh encrypted backup with final preparation refs, record its verified root manifest and preserve the older228-event recovery separately. Never blindly restore old169/228-event data over newer legitimate manual/Google edits. Portable key stays outside OneDrive, with Kelvin agreement/location/handover still to confirm. Existing paid Actions budget0; no retention changes/deletions or spending.
+Latest current public recovery run47538015552 follows newer Calendar changes; refresh encrypted backup with final preparation refs, record its verified root manifest and preserve the older228-event recovery separately. Never blindly restore old169/228-event data over newer legitimate manual/Google edits. Portable key stays outside OneDrive, with Kelvin agreement/location/handover still to confirm. Existing paid Actions budget0; no retention changes/deletions or spending.
 Safe future normal merge title: Merge PR #18 security hardening [no-deploy:pr18-security]. Require exact-head green checks and owner approval, then verify Azure/Pages jobs skipped. A targeted revert must retain both guards. Visibility change and post-private legitimate publish/read-back require separate approval.
 
 TEST-FIXTURE RECONCILIATION

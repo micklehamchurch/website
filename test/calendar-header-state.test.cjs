@@ -27,10 +27,14 @@ test('the regenerated homepage only changes the shared stylesheet hash and prese
   assert.equal(read('home-next-service-data.json'), before('home-next-service-data.json'));
 });
 
-test('Calendar release preserves the latest Manual mode, every published record and Coffee Morning', () => {
+test('Calendar release preserves current Google mode, every approved published record without manual-only additions', () => {
+  const approved = file => cp.execFileSync('git', ['show', '4b2488e506086d6d334dc5e99caf07833374bf81:' + file], {encoding:'utf8'});
   for (const file of ['_sync/calendar-mode.json','_content/calendar.json','events.json','home-next-service-data.json']) {
-    assert.deepEqual(JSON.parse(read(file)), JSON.parse(before(file)), file);
+    assert.deepEqual(JSON.parse(read(file)), JSON.parse(approved(file)), file);
   }
-  assert.equal(JSON.parse(read('_sync/calendar-mode.json')).mode, 'manual');
-  assert(JSON.parse(read('events.json')).items.some(event => event.title === 'Chapel Coffee Morning' && event.start === '2026-12-05T10:00'));
+  assert.equal(JSON.parse(read('_sync/calendar-mode.json')).mode, 'google');
+  const events = JSON.parse(read('events.json')).items;
+  assert.equal(events.length, JSON.parse(approved('events.json')).items.length);
+  assert.equal(new Set(events.map(event => event.id)).size, events.length);
+  assert(!events.some(event => event.start.startsWith('2026-12-27T08:00') && /BCP|Book of Common Prayer/i.test(event.title)));
 });
