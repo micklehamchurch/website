@@ -36,7 +36,7 @@ jobs:
             python -m pip install --disable-pip-version-check semgrep==1.188.0
           fi
       - name: Validate fail-closed security report policies
-        run: node --test .security/report-policy.test.cjs test/workflow-security-snapshot.test.cjs test/publishing-security-guards.test.cjs test/validation-action-pins.test.cjs
+        run: node --test .security/report-policy.test.cjs .security/default-branch-proposal.test.cjs test/workflow-security-snapshot.test.cjs test/publishing-security-guards.test.cjs test/validation-action-pins.test.cjs
       - name: Validate scanner coverage regressions
         if: github.event_name != 'push'
         env:

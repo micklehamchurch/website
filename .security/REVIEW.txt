@@ -1,65 +1,31 @@
-PR18 CONTROLLED PREPARATION — 4 DECEMBER2026 — DO NOT MERGE YET
+PR18 PRIVATE-REPOSITORY SECURITY PREPARATION — 5 DECEMBER 2026
+DO NOT MERGE OR CHANGE VISIBILITY WITHOUT SEPARATE OWNER APPROVAL.
 
-APPLIED ON PREPARATION BRANCH ONLY
-All18 original action references are pinned to nine verified official release
-commits. Pages root is contents:read; its combined job retains only its existing
-required contents/pages/id-token write and actions read grants. Azure OIDC grants,
-environment, App permissions and deployment targets are unchanged.
+CURRENT SOURCE AND PRODUCTION
+Preparation branch incorporates current Dev 666a1e0c12349d9418d96e56e565d6c31117d9b9 by a normal merge, preserving history. All latest Calendar interface, December Magazine and other content is retained. Newer owner Calendar changes selected Manual mode and saved 229 events; this PR preserves them, does not switch modes, and retains the prior successful 228-event Google digest/recovery. Google-only synchronisation and future mode transitions remain intact.
+Deployed backend is the independently verified 27a3c6b81f8d9a1abdde3a792db7861c4b95b875 package: parser5.12.1/builder1.3.2,23 functions. This PR does not rebuild or deploy it. Repository application source still differs from that controlled package; do not dispatch Azure as a validation test.
 
-CREDENTIAL PERSISTENCE CORRECTED
-Pages checkout now disables persistence. Generated-content writes retain the same
-job token via writer-step-only GH_TOKEN/askpass, exact remote allowlist, disabled
-per-command stored helpers/headers, and EXIT cleanup. The helper contains an env
-reference, never the actual token. The existing commit message and Dev destination
-are unchanged. Real isolated private-repository Ubuntu run47341767391 passed9
-assertions for authenticated push/read-back, no-change, rejected stale/missing-token/
-wrong-destination operations and cleanup. Zero captured credential matches, zero
-artifacts. This tests the generated-content writer, not a new real Entra/App session.
-The combined privileged job still exposes its job token to trusted job code; removing
-Git persistence does not isolate build/writer/deployer into separate jobs.
+APPROVED SECURITY CHANGES
+Official action SHA pins; equivalent root-to-job token scoping; checkout persistence disabled. Generated-content push uses writer-step-only token/temporary askpass, exact remote allowlist and cleanup, retaining the same Dev destination. Existing App/OIDC grants and authentication are unchanged. Reused private Ubuntu authenticated writer rehearsal47341767391:9 positive/negative assertions passed. No production write rehearsal repeated.
+Two current-head marker vetoes retain the original deployment restrictions: [no-deploy:pr18-security] suppresses Azure deploy and the combined Pages build/publish on that push only, never validation/security. Ordinary following commits do not inherit it. Manual recovery remains enabled. Prior marked/unmarked rehearsal47341934745 and current regression contracts retained.
+The separately reviewed repository lock correction updates only parser5.12.1, builder1.3.2 and their required is-unsafe/strnum closure. It does not change backend application files or the actual deployed ZIP. Default-main advisory/PR19 remains separate until separately approved.
 
-SCOPED DEPLOYMENT VETO
-Only Pages' combined build/writer/deployer and Azure's deploy job gain an additional
-AND veto for push head messages containing [no-deploy:pr18-security]. Original
-repository/ref/readiness conditions remain. Events, validation, OIDC and manual
-Pages recovery are unchanged. No workflow is disabled and no permission added.
-Private rehearsal run47341934745 proves marked push skips guarded operation while
-validation runs; preceding unmarked push runs it. Local contracts protect the exact
-conditions and credential hunks. No security workflow uses the marker. It examines
-only the current head message, never ancestors, PR body or persistent state; a later
-ordinary commit does not inherit it. Deliberate marker reuse is a deployment veto,
-not permission to deploy or bypass security. Never use [skip ci] for this operation.
+SCANNER EXECUTION / COVERAGE
+Git history uses --no-textconv to avoid untrusted/broken local document converters. This does not exclude commits, paths or secret rules; binary Office extraction is not claimed. Require a positive completed commit count and reject process errors/signals, logged Git/converter errors and missing/incomplete completion even if exit0/1. Missing/malformed reports and unresolved parser failures remain blocking. Tests include clean scans, real findings, converter failures, zero-exit partial scans, cancellation, missing reports and redacted diagnostics.
+Semgrep's3 known parser gaps retain exact AST/regex-equivalent recovery under fixed rule hashes. New/unhandled diagnostics remain blocking, with all unsafe sentinel checks retained. Four focused rules are not full CodeQL parity. Raw scanner outputs remain outside source; no raw security artifact upload.
 
-HISTORICAL VERIFIER — BLOCKING, ACCEPTANCE DISABLED
-See HISTORICAL-VERIFIER-DISPOSITION.txt. The exact tuple remains accepted:false.
-Reviewed code and retained deployed package have no active reference; external
-reuse is unknown. Explicit owner assessment/disposition is still required. New
-and copied exposures remain blocking. No values/blanket ignores are added.
+SEPARATE HISTORICAL DECISION
+HISTORICAL-VERIFIER-001 accepted:false. No original value recovered or displayed. The retired browser-only verifier is not current Entra authentication; unknown historic password reuse is not assumed absent. Explicit owner approval is still needed for only the exact immutable historical tuple. New/copied findings remain blocking. Full security remains red for that unaccepted record; never bypass it to obtain a green merge.
 
-BACKEND ADVISORY — MODERATE, OPEN AND BLOCKING
-BACKEND-XML-20261204 remains riskAccepted:false and active backend audit stays red.
-Dev source resolves parser5.11.2; the retained approved deployed package has5.12.0.
-The tested5.12.1 proposal is preserved separately, NOT applied to backend source
-or included as patch payload in this PR's current diff. Its earlier Ubuntu proof
-remains249 API tests,4 bounded XML tests, clean audit and88 preserved backend files.
-Future production remediation must use the deployed package/lockfile as baseline,
-preserve live Calendar/timers and obtain explicit package/deployment approval.
-No backend source/package/lock/config or production service is changed by this PR.
+OTHER SECURITY / FREE ENTITLEMENTS
+Owner-authorised CodeQL alert19 disposition: false positive, limited to the negative wikipedia.org assertion on generated HTML in node:test. Tests/production validation remain intact; no blanket suppression and no historical acceptance. Record native private CodeQL/Secret Protection loss: no paid products/trials. Free Dependabot, local/CI Gitleaks, focused Semgrep, audits, actionlint/Zizmor and sanitized publishing are retained, with their coverage limits explicit.
+Default main lacks the new version-update config/manual full-scan entry point. DEFAULT-BRANCH-ACTIVATION.txt and an inactive proposal provide the minimal route. No main/settings change here. Dev cannot gain blanket required-PR checks without testing trusted Admin/App/generated commits; do not describe existing voluntary checks as an enforced merge barrier.
+14 private-note fields and6 unpublished records were historically public in Git. Pages allowlist excludes them, but private visibility cannot retract old copies/forks/caches. Privacy-owner assessment remains; no values, deletion or history rewrite in this PR.
 
-SOURCE COVERAGE AND PRIVACY
-All3 Semgrep parsing gaps are repaired by scanner-only, AST/regex-equivalent copies
-under the fixed-rule hash guard. No application change or directory exclusion.
-All12 unsafe sentinels are detected. Fail-closed policies retain any new diagnostic,
-finding or infrastructure error. Four focused rules do not provide full CodeQL parity.
-Fourteen internal-note fields, six unpublished records and identity data remain in
-previously public source/history, although sanitized Pages excludes them. No values
-are added to this PR/reports. Privacy owner must assess past exposure/caches/reuse.
-CodeQL alert19's test-only normalization disposition remains proposed, not dismissed.
-Raw scanner outputs remain outside source; only safe counters reach CI; no uploads.
-No paid services/trials activated; retain paid Actions budget0.
+RELEASE / RECOVERY
+Latest current public recovery run47530598967 follows newer Calendar changes; refresh encrypted backup with final preparation refs, record its verified root manifest and preserve the older228-event recovery separately. Never blindly restore old169/228-event data over newer legitimate manual/Google edits. Portable key stays outside OneDrive, with Kelvin agreement/location/handover still to confirm. Existing paid Actions budget0; no retention changes/deletions or spending.
+Safe future normal merge title: Merge PR #18 security hardening [no-deploy:pr18-security]. Require exact-head green checks and owner approval, then verify Azure/Pages jobs skipped. A targeted revert must retain both guards. Visibility change and post-private legitimate publish/read-back require separate approval.
 
-APPROVAL GATES
-Security remains red for historical disposition and the active backend advisory.
-Do not bypass checks/branch protection. Before any merge, approve the exact final
-head, require green checks and use the documented marked normal merge. No production
-authentication/deployment/visibility/settings change is authorized by this PR alone.
+TEST-FIXTURE RECONCILIATION
+Ten legacy source API/recurrence tests had read mutable church Calendar records and public events.json. Those now contain the separately deployed mode schema (including homeService), so the old source API correctly rejected them as a different schema; this was not an XML regression. The tests now use a synthetic isolated editorial fixture, retaining complete GET output, authorization, scoped writes, schema rejection, conflicts and recurrence assertions. Current live-source/public consistency remains covered by the frontend Calendar tests. No backend application code or production Calendar record changed; do not deploy the old source backend.
+Local policy regressions42 pass; XML security cases4 pass; isolated source API249 pass. Windows Application Control blocks local Semgrep/Zizmor launchers; they are not bypassed or marked passed. Full unchanged parser-sentinel coverage remains mandatory on the approved Ubuntu validation runner.

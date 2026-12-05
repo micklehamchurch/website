@@ -9,12 +9,14 @@ const env={...process.env,SEMGREP_SEND_METRICS:'off',SEMGREP_ENABLE_VERSION_CHEC
 const results=[];
 function run(check,exe,args,classify,cwd=root){try{const r=cp.spawnSync(exe,args,{cwd,env,encoding:'utf8',maxBuffer:32*1024*1024});fs.writeFileSync(path.join(reports,check+'.log'),(r.stdout||'')+(r.stderr||''),{mode:0o600});const summary=r.error||r.status===null?{status:'infrastructure-failure',blocking:true}:classify(r);const safe={check,exitCode:r.status,...summary};results.push(safe);console.log(JSON.stringify(safe));}catch{const safe={check,status:'report-or-policy-failure',blocking:true};results.push(safe);console.log(JSON.stringify(safe));}}
 const json=name=>JSON.parse(fs.readFileSync(path.join(reports,name)));
-let revisionRange='--all';
-if(process.env.GITHUB_EVENT_NAME==='push'){const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH));if(!/^[a-f0-9]{40}$/.test(e.before)||!/^[a-f0-9]{40}$/.test(e.after))throw Error('Invalid push revisions');if(!/^0{40}$/.test(e.before))revisionRange=e.before+'..'+e.after;}
-run('secrets',path.join(tools,'gitleaks'),['git',root,'--log-opts='+revisionRange,'--redact=100','--no-banner','--report-format=json','--report-path='+path.join(reports,'secrets.json')],r=>policy.secrets(r.status,json('secrets.json'),baseline));
+let revisionRange='--all --no-textconv';
+if(process.env.GITHUB_EVENT_NAME==='push'){const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH));if(!/^[a-f0-9]{40}$/.test(e.before)||!/^[a-f0-9]{40}$/.test(e.after))throw Error('Invalid push revisions');if(!/^0{40}$/.test(e.before))revisionRange=e.before+'..'+e.after+' --no-textconv';}
+run('secrets',path.join(tools,'gitleaks'),['git',root,'--log-opts='+revisionRange,'--redact=100','--no-banner','--report-format=json','--report-path='+path.join(reports,'secrets.json')],r=>policy.historyExecution(r)||policy.secrets(r.status,json('secrets.json'),baseline));
 if(process.env.GITHUB_EVENT_NAME!=='push'){
  run('source','semgrep',['scan','--metrics=off','--disable-version-check','--error','--config',path.join(__dirname,'semgrep.yml'),'--json','--output',path.join(reports,'source.json'),'.'],r=>{
-  const original=json('source.json'),initial=policy.source(r.status,original,baseline);
+  if(![0,1].includes(r.status))return{status:'infrastructure-failure',reason:'source-execution-failed',blocking:true};
+  const original=json('source.json'),execution=policy.sourceExecution(r,original);if(execution)return execution;
+  const initial=policy.source(r.status,original,baseline);
   if(initial.status==='infrastructure-failure')return initial;
   const supplemental=require('./scan-coverage.cjs').supplement(original,{root,reports,rules:path.join(__dirname,'semgrep.yml'),env});
   const summary=policy.source(supplemental.report.results.length?1:0,supplemental.report,baseline);

@@ -10,6 +10,19 @@ function validateBaseline(b) {
   }
 }
 const infrastructure=()=>({status:'infrastructure-failure',blocking:true});
+function historyExecution(result){
+  if(!result||result.error||result.signal||!Number.isInteger(result.status)||![0,1].includes(result.status))return{...infrastructure(),reason:'history-execution-failed'};
+  const log=(String(result.stderr||'')+'\n'+String(result.stdout||'')).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'');
+  if(/(?:^|\n)[^\n]*(?:\b(?:ERR|ERROR|FATAL)\b|fatal:|error=|command not found|unable to read files to diff)/i.test(log))return{...infrastructure(),reason:'history-execution-failed'};
+  const completed=log.match(/(?:^|\n)[^\n]*?\b(\d+) commits? scanned\b/i);
+  if(!completed||Number(completed[1])<1)return{...infrastructure(),reason:'history-scan-incomplete'};
+  return null;
+}
+function sourceExecution(result,report){
+  if(!result||result.error||result.signal||![0,1].includes(result.status))return{...infrastructure(),reason:'source-execution-failed'};
+  if(!Array.isArray(report?.paths?.scanned)||report.paths.scanned.length===0)return{...infrastructure(),reason:'source-scan-incomplete'};
+  return null;
+}
 function secrets(code,report,b){
   validateBaseline(b);
   if(![0,1].includes(code)||!Array.isArray(report)||(code===0)!==(report.length===0))return infrastructure();
@@ -35,4 +48,4 @@ function source(code,report,b){
   let known=0;for(const x of report.errors){const file=String(x.path||'').replaceAll('\\','/'),type=Array.isArray(x.type)?x.type[0]:x.type;if((b.parserCoverage||[]).some(y=>y.type===type&&(file===y.file||file.endsWith('/'+y.file))))known++;}
   return{status:report.results.length?'findings':report.errors.length?'incomplete-coverage':'pass',findings:report.results.length,diagnostics:report.errors.length,knownParserDiagnostics:known,otherDiagnostics:report.errors.length-known,blocking:report.results.length>0||report.errors.length>0};
 }
-module.exports={validateBaseline,secrets,workflows,dependencies,source};
+module.exports={validateBaseline,historyExecution,sourceExecution,secrets,workflows,dependencies,source};

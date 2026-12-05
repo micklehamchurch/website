@@ -15,3 +15,64 @@ test('backend advisory is tracked and cannot be converted into pass',()=>{const 
 test('npm service errors are not vulnerabilities',()=>{assert.equal(p.dependencies(1,{error:{code:'EAI_AGAIN'}}).status,'infrastructure-failure');});
 test('inconsistent Semgrep exits and npm totals cannot report success',()=>{assert.equal(p.source(1,{results:[],errors:[]},baseline).status,'infrastructure-failure');assert.equal(p.source(0,{results:[{}],errors:[]},baseline).status,'infrastructure-failure');assert.equal(p.dependencies(0,{metadata:{vulnerabilities:{info:0,low:0,moderate:1,high:0,critical:0,total:0}}}).status,'infrastructure-failure');});
 test('redacted summaries cannot contain secret/report payloads',()=>{const payload={...known(),Secret:'never-print-this-value',Match:'private-line'};const s=JSON.stringify(p.secrets(1,[payload],baseline));assert(!s.includes(payload.Secret));assert(!s.includes(payload.Match));});
+
+test('completed history scans accept ordinary progress and finding exit codes',()=>{
+  for(const status of [0,1])assert.equal(p.historyExecution({status,stdout:'',stderr:'INF 650 commits scanned.\nINF scanned text.\n'+(status?'WRN leaks found: 1':'INF no leaks found')}),null);
+  assert.equal(p.historyExecution({status:0,stdout:'INF 1 commit scanned.',stderr:''}),null);
+});
+
+test('Git and converter failures cannot pass even when a report and completion exist',()=>{
+  for(const status of [0,1])for(const failure of [
+    'ERR [git] fatal: unable to read files to diff',
+    'astextplain: docx2txt.exe: command not found',
+    'ERR error="stderr is not empty"',
+    '\u001b[31mERROR\u001b[0m Git revision unavailable',
+    'fatal: bad revision',
+  ]){
+    const result=p.historyExecution({status,stdout:'',stderr:failure+'\nINF 7 commits scanned.\nINF no leaks found'});
+    assert.equal(result.status,'infrastructure-failure');assert.equal(result.reason,'history-execution-failed');assert(result.blocking);
+  }
+});
+
+test('missing and zero-commit completion are incomplete coverage, not a clean scan',()=>{
+  for(const log of ['', 'INF no leaks found', 'INF 0 commits scanned.']){
+    const result=p.historyExecution({status:0,stderr:log});assert.equal(result.reason,'history-scan-incomplete');assert(result.blocking);
+  }
+});
+
+test('failed, interrupted and unstarted history processes fail closed with redacted diagnostics',()=>{
+  for(const result of [null,{status:2},{status:null},{status:0,error:Error('private-detail-never-log')},{status:0,signal:'SIGTERM'}]){
+    const summary=p.historyExecution(result);assert(summary.blocking);assert(!JSON.stringify(summary).includes('private-detail-never-log'));
+  }
+});
+
+test('history execution failure cannot be overridden by an empty clean secret report',()=>{
+  const summary=p.historyExecution({status:0,stderr:'ERR [git] private-detail-never-log\nINF 1 commits scanned.'})||p.secrets(0,[],baseline);
+  assert(summary.blocking);assert.equal(summary.status,'infrastructure-failure');assert(!JSON.stringify(summary).includes('private-detail-never-log'));
+});
+
+test('all history and incremental scanners disable converters without suppressing secret rules',()=>{
+  const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'run-checks.cjs'),'utf8');
+  assert(source.includes("let revisionRange='--all --no-textconv'"));assert(source.includes("e.before+'..'+e.after+' --no-textconv'"));
+  assert(source.includes('policy.historyExecution(r)||policy.secrets('));assert(source.includes('--redact=100'));assert(!source.includes('--ignore-gitleaks-allow'));
+});
+
+test('parser failures outside the exact AST recovery contract remain blocking',()=>{
+  for(const type of ['LexicalError','ParseError','PartialParsing']){
+    const result=p.source(0,{results:[],errors:[{type:[type],path:'new-source.js'}]},baseline);
+    assert.equal(result.status,'incomplete-coverage');assert.equal(result.otherDiagnostics,1);assert(result.blocking);
+  }
+});
+
+test('source scan must prove nonempty scanned paths before a clean result can pass',()=>{
+  for(const report of [null,{}, {paths:{}},{paths:{scanned:[]}}]){
+    const result=p.sourceExecution({status:0},report);assert(result.blocking);assert.equal(result.reason,'source-scan-incomplete');
+  }
+  assert.equal(p.sourceExecution({status:0},{paths:{scanned:['source.js']}}),null);
+});
+
+test('source process errors and cancellation cannot pass with an otherwise valid report',()=>{
+  for(const result of [{status:127},{status:null},{status:0,error:Error('private-detail-never-log')},{status:0,signal:'SIGTERM'}]){
+    const summary=p.sourceExecution(result,{paths:{scanned:['source.js']}});assert(summary.blocking);assert.equal(summary.reason,'source-execution-failed');assert(!JSON.stringify(summary).includes('private-detail-never-log'));
+  }
+});

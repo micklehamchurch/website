@@ -1,31 +1,7 @@
-CURRENT OPERATIONAL CORRECTIONS — PREPARATION BRANCH ONLY
-All18 action pins, root-to-job permission scoping, credential-persistence replacement
-and two scoped deployment vetoes are applied on this branch. No live workflow or
-authentication setting has changed. Workflow triggers/targets/App/OIDC permissions
-remain unchanged. Credential rehearsal47341767391 and veto rehearsal47341934745
-pass. New local contract tests protect exact changes and ordinary next-commit behavior.
-
-action-pinning.patch and operational-hardening.patch are HISTORICAL preimages;
-DO NOT APPLY them to current code. The previously tested backend XML proposal is
-preserved separately; no active backend patch is included here. See BACKEND-XML-PLAN.
-
-FUTURE MERGE, ONLY AFTER OWNER APPROVAL AND GREEN CHECKS
-1. Pause editors, verify exact Dev/base/head, check workflows and running writers,
-   retain current sanitized Pages/backend recovery and independent source backup.
-2. Review the current-push veto in both deployed workflow files; validate all checks.
-   Mark NORMAL MERGE COMMIT title exactly:
-   Merge PR #18 security hardening [no-deploy:pr18-security]
-   Do not squash/rebase, use [skip ci], bypass protection or dispatch deployment.
-3. Verify actual merge title/tree/first parent. Azure deployment and Pages combined
-   build jobs must be SKIPPED; validation may run. Check dependent/queued runs,
-   unchanged backend revision and public HTTPS/content. Stop on any discrepancy.
-4. Resume writers only after verification. No workflow disable/re-enable or new
-   permission is needed. Ordinary future pushes use their own head message and retain
-   publishing; manual recovery remains unchanged. Custom marker does not skip checks.
-
-ROLLBACK: retain BOTH vetoes while making a normal reviewed targeted revert; mark
-its merge likewise and verify skipped deployment jobs. Do not blindly revert/remove
-the vetoes: the resulting unguarded workflow could deploy despite its commit marker.
-Keep them until a later approved maintenance/deployment window. If a guard fails or
-a deployment starts, stop and obtain targeted containment/recovery authorization.
-Never rely on delayed cancellation to undo deployment or restore unrestricted Pages.
+CURRENT PREPARATION — 5 DECEMBER 2026
+The existing action/permission/credential and current-head deployment vetoes remain reviewed. Updated Dev/content/Calendar changes are preserved by a normal merge. Source lock correction and scanner execution hardening do not authorise a deployment. Historical exception remains disabled.
+action-pinning.patch and operational-hardening.patch are historical preimages, NOT instructions to apply them again. Default-branch proposals are inactive review material, NOT deployed workflows.
+Safe future merge requires exact-head approval, genuinely green checks and normal merge title:
+Merge PR #18 security hardening [no-deploy:pr18-security]
+Verify both Azure deploy and combined Pages build/publish jobs skipped. Validation/security must not be skipped. Normal next commits and manual sanitized recovery remain available. Preserve App/OIDC grants and current source state, now including newer Manual Calendar edits.
+Rollback must retain BOTH deployment guards and current Calendar/content, using targeted reviewed commits; no force push or unrestricted Pages. Current-root recovery must be refreshed before any visibility change. No merge, visibility change, production deployment, paid service or retention deletion is authorised by this preparation alone.
