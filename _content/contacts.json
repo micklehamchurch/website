@@ -120,7 +120,29 @@
       "name": "Alison Wood",
       "phone": "01372 376443",
       "email": "admin@micklehamchurch.org.uk",
-      "status": "published"
+      "status": "published",
+      "photoFraming": {
+        "zoom": 1.65,
+        "x": 65,
+        "y": 31
+      },
+      "photo": {
+        "variants": [
+          {
+            "src": "assets/images/contacts/profiles/photo-f2fafa70-0a94-4cb8-833f-0d4f145e1ebd-400.webp",
+            "width": 267,
+            "height": 400,
+            "bytes": 12326
+          },
+          {
+            "src": "assets/images/contacts/profiles/photo-f2fafa70-0a94-4cb8-833f-0d4f145e1ebd-800.webp",
+            "width": 533,
+            "height": 800,
+            "bytes": 57584
+          }
+        ],
+        "position": "top"
+      }
     },
     {
       "id": "treasurer",
