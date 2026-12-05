@@ -429,7 +429,29 @@
       "name": "Annette Collinge",
       "phone": "01306 882214",
       "email": "Annettejc46@gmail.com",
-      "status": "published"
+      "status": "published",
+      "photoFraming": {
+        "zoom": 1.67,
+        "x": 64,
+        "y": 33
+      },
+      "photo": {
+        "variants": [
+          {
+            "src": "assets/images/contacts/profiles/photo-4f571340-6a82-4ca5-bc7a-a475a3c989d1-400.webp",
+            "width": 267,
+            "height": 400,
+            "bytes": 9636
+          },
+          {
+            "src": "assets/images/contacts/profiles/photo-4f571340-6a82-4ca5-bc7a-a475a3c989d1-800.webp",
+            "width": 533,
+            "height": 800,
+            "bytes": 33050
+          }
+        ],
+        "position": "top"
+      }
     },
     {
       "id": "website-editor",
