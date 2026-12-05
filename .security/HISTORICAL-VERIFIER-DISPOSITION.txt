@@ -1,5 +1,7 @@
-HISTORICAL VERIFIER — OWNER DECISION STILL REQUIRED — 5 DECEMBER 2026
-The retired browser-only Admin password gate used a SHA-256 verifier; current authentication uses Microsoft Entra/API, not that gate. It was removed on1 October2026. Retained source/deployed-package evidence found no active corresponding website mechanism. No original password/verifier is recovered, displayed or tested in this preparation.
-The owner does not remember using the separate old password and cannot confirm reuse. There is no evidence establishing reuse or identifying an active credential for rotation from this finding alone. If an active reused credential is identified, remediate it separately; do not assume non-reuse or reset unrelated Microsoft/App/Azure credentials automatically.
-Exact proposed exception: only HISTORICAL-VERIFIER-001's existing commit/file/rule/start/end/fingerprint tuple in known-findings.json. No value-based, file-wide or historical-range exclusion. Any new/copied/changed detected tuple remains blocking. All acceptance mutation regressions remain intact.
-Status: accepted:false; NO exception activated. Owner must explicitly approve/reject this exact retired-history disposition with date/rationale, acknowledging unknown historic reuse. Do not send passwords or verifier values. CodeQL alert19's unrelated test-only disposition does not approve this record.
+HISTORICAL-VERIFIER-001 — OWNER APPROVED — 5 DECEMBER 2026
+
+The repository owner explicitly approved acceptance of only the previously reviewed immutable historical commit, file, rule, line range and fingerprint. The retired browser-only SHA-256 password mechanism was removed on 1 October 2026; current authentication uses Microsoft Entra and the Admin API. No evidence establishes a corresponding active credential. Historical password reuse remains unknown; any subsequently identified active reused credential must be remediated separately. No original password or verifier was recovered, displayed or tested.
+
+The exact reviewed record is accepted on the PR #18 preparation branch only. No broad file/value/history exclusion is introduced. Detection of new, copied or modified tuples remains blocking. Regression tests exercise the pending state explicitly and every changed tuple field even with this historical record accepted. Parser coverage restrictions are unchanged.
+
+This decision authorises the narrow exception and validation only. It does not authorise merging, deployment, visibility changes, retention changes or paid services.

@@ -8,8 +8,8 @@
     "rule": "generic-api-key",
     "startLine": 13,
     "endLine": 13,
-    "accepted": false,
-    "reason": "Previously documented verifier in removed code, with zero current identifier references. Historical exposure/reuse requires owner review. No sensitive value is stored here."
+    "accepted": true,
+    "reason": "Owner explicitly approved 5 December 2026: retired browser-only password mechanism removed 1 October 2026; current authentication uses Microsoft Entra/Admin API; no evidence identifies an active corresponding credential. Historic password reuse remains unknown. Accept ONLY this exact immutable historical tuple; new, copied or modified findings remain blocking. Any subsequently identified active reused credential requires separate remediation."
   }],
   "parserCoverage": [
     { "file": "build-search-index.js", "type": "PartialParsing", "accepted": false },
