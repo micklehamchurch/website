@@ -34,13 +34,34 @@
   "contacts": [
     {
       "id": "parish-priest",
-      "photo": "assets/images/contacts/sandra-faccini.jpg",
+      "photo": {
+        "variants": [
+          {
+            "src": "assets/images/contacts/profiles/photo-eff93fd6-05a5-45b2-8c2f-a9f510d59b3c-400.webp",
+            "width": 267,
+            "height": 400,
+            "bytes": 9240
+          },
+          {
+            "src": "assets/images/contacts/profiles/photo-eff93fd6-05a5-45b2-8c2f-a9f510d59b3c-800.webp",
+            "width": 533,
+            "height": 800,
+            "bytes": 28432
+          }
+        ],
+        "position": "top"
+      },
       "section": "parish-leadership",
       "role": "Parish Priest",
       "name": "Revd. Dr. Sandra Faccini",
       "phone": "01372 417664",
       "email": "parishpriest@micklehamchurch.org.uk",
-      "status": "published"
+      "status": "published",
+      "photoFraming": {
+        "zoom": 1.68,
+        "x": 62,
+        "y": 43
+      }
     },
     {
       "id": "churchwarden-john-banfield",
