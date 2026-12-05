@@ -1,5 +1,5 @@
 const fs = require('node:fs');
-const { validateRegistry } = require('./azure-function/src/google-calendar-sync-model');
+const validateRegistry = value => require('./azure-function/src/google-calendar-sync-model').validateRegistry(value);
 const config = require('./home-next-service-config.json');
 // A projection, not another calendar. Eligibility comes only from the configured Google UID.
 function project(calendar, registry, feed, settings = config) {
@@ -19,6 +19,13 @@ function project(calendar, registry, feed, settings = config) {
 function build() {
   const output = 'home-next-service-data.json';
   const calendar = JSON.parse(fs.readFileSync('events.json', 'utf8'));
+  // The mode marker is internal. Both modes project only active snapshot events;
+  // the backend marks the designated Google series, or an Admin marks a service.
+  if(fs.existsSync('_sync/calendar-mode.json')){
+    const mode=JSON.parse(fs.readFileSync('_sync/calendar-mode.json','utf8'));
+    if(mode.version!==1||!['google','manual'].includes(mode.mode))throw Error('Invalid Calendar operating mode.');
+    fs.writeFileSync(output,JSON.stringify(projectActive(calendar),null,2)+'\n');return;
+  }
   const registry = JSON.parse(fs.readFileSync('_sync/google-calendar.json', 'utf8'));
   validateRegistry(registry);
   if (!Array.isArray(calendar.items) || !calendar.items.length ||
@@ -47,4 +54,8 @@ if (require.main === module) {
   try { build(); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { project };
+function projectActive(calendar){
+  if(!Array.isArray(calendar?.items))throw Error('Invalid Calendar projection.');
+  return {version:1,items:calendar.items.filter(e=>e.homeService===true&&e.status==='published'&&!e.allDay&&new Date(e.start.slice(0,10)+'T12:00Z').getUTCDay()===0).map(e=>({id:e.id,title:e.title,start:e.start,end:e.end,location:e.location||config.location})).sort((a,b)=>a.start.localeCompare(b.start)||a.id.localeCompare(b.id))};
+}
+module.exports = { project,projectActive };
