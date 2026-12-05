@@ -293,7 +293,29 @@
       "name": "Alison Wood",
       "phone": "01372 376443",
       "email": "flowers@micklehamchurch.org.uk",
-      "status": "published"
+      "status": "published",
+      "photoFraming": {
+        "zoom": 1.48,
+        "x": 70,
+        "y": 33
+      },
+      "photo": {
+        "variants": [
+          {
+            "src": "assets/images/contacts/profiles/photo-3f8b080c-5e35-4129-97a3-8dea054d2cdf-400.webp",
+            "width": 267,
+            "height": 400,
+            "bytes": 11438
+          },
+          {
+            "src": "assets/images/contacts/profiles/photo-3f8b080c-5e35-4129-97a3-8dea054d2cdf-800.webp",
+            "width": 533,
+            "height": 800,
+            "bytes": 55438
+          }
+        ],
+        "position": "top"
+      }
     },
     {
       "id": "organist-david-fishwick",
