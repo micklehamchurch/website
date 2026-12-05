@@ -122,23 +122,23 @@
       "email": "admin@micklehamchurch.org.uk",
       "status": "published",
       "photoFraming": {
-        "zoom": 1.65,
-        "x": 65,
-        "y": 31
+        "zoom": 1.68,
+        "x": 64,
+        "y": 36
       },
       "photo": {
         "variants": [
           {
-            "src": "assets/images/contacts/profiles/photo-f2fafa70-0a94-4cb8-833f-0d4f145e1ebd-400.webp",
+            "src": "assets/images/contacts/profiles/photo-ba61206a-1883-4e75-8f37-01e8aea97e68-400.webp",
             "width": 267,
             "height": 400,
-            "bytes": 12326
+            "bytes": 11438
           },
           {
-            "src": "assets/images/contacts/profiles/photo-f2fafa70-0a94-4cb8-833f-0d4f145e1ebd-800.webp",
+            "src": "assets/images/contacts/profiles/photo-ba61206a-1883-4e75-8f37-01e8aea97e68-800.webp",
             "width": 533,
             "height": 800,
-            "bytes": 57584
+            "bytes": 55438
           }
         ],
         "position": "top"
