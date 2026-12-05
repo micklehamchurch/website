@@ -659,3 +659,17 @@ html.has-full-header body.home-header-hero > main { margin-top:0; }
 .responsive-navigation-dialog .nav-trigger :is(.wrap-title,.wrap-break) {
   margin-left:0; color:inherit;
 }
+
+/* The active Calendar retains the utility button's existing disc and dimensions. */
+.site-header .nav-calendar[aria-current="page"],
+.site-header .nav-calendar[aria-current="page"]:is(:hover, :focus-visible) {
+  color: #fff;
+  background: #193e30;
+  border-color: #193e30;
+}
+.site-header.option-d .option-b-actions .nav-calendar[aria-current="page"] { background: transparent; }
+.site-header.option-d .option-b-actions .nav-calendar[aria-current="page"]::before {
+  background: #193e30;
+  border-color: #193e30;
+}
+.site-header.option-d .option-b-actions .nav-calendar[aria-current="page"]:hover::before { background: #24483b; }

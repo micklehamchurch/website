@@ -68,7 +68,7 @@
     else {
       googleSync.review=apply?null:result;googleSync.checkedAt=result.checkedAt;googleSync.lastSuccessfulSync=result.lastSuccessfulSync;
       const counts=result.report?.counts;
-      googleSync.message=apply?(result.unchanged?'Google Calendar is already up to date.':'Google snapshot saved. Public deployment follows.'):counts?'Review: '+counts.added+' additions, '+counts.updated+' changes, '+counts.removed+' removals; '+(result.report.untitledSkipped||0)+' untitled entries omitted.':'Calendar review complete.';
+      googleSync.message=apply?(result.unchanged?'Google Calendar is already up to date.':'Google snapshot saved. Public deployment follows.'):counts?'Review: '+counts.added+' additions, '+counts.updated+' changes, '+counts.removed+' removals; '+(result.report.untitledIncluded||0)+' untitled entries displayed as (No title).':'Calendar review complete.';
       if(apply){await loadSharedCalendar();if(result.calendarChanged && window.monitorPublishedCalendar)window.monitorPublishedCalendar(result.calendarSha,()=>{googleSync.message='Safe Google updates are saved and the public Calendar data is deployed.';render({focus:false});},()=>{googleSync.message='Safe Google updates are saved; public deployment has not yet been confirmed.';render({focus:false});});}
     }
     render({focus:false});

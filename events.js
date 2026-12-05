@@ -272,15 +272,6 @@ async function initializeEvents() {
       watchCalendar({ initialVersion: await calendarVersion(calendar), onState: state => {
         grid.dataset.calendarRefresh = state;
         grid.dataset.calendarLastCheck = new Date().toISOString();
-        const indicator = document.querySelector('#calendar-refresh-status');
-        if (indicator) {
-          const checked = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
-          indicator.textContent = state === 'paused' ? 'Automatic checks pause while this tab is hidden.'
-            : state === 'current' ? `Calendar updated automatically at ${checked}.`
-            : state === 'unchanged' ? `Last automatic check: ${checked}. No new Calendar version.`
-            : state === 'checking' ? `Checking for Calendar updates at ${checked}…`
-            : `Keeping the displayed Calendar; the automatic check will retry. Last check: ${checked}.`;
-        }
       }, onData: latest => {
         calendar = latest;
         items = [...latest.items].sort((a, b) => a.start.localeCompare(b.start));
@@ -301,8 +292,6 @@ async function initializeEvents() {
       updatesStarted = true;
     } catch {
       grid.dataset.calendarRefresh = 'initialization-failed';
-      const indicator = document.querySelector('#calendar-refresh-status');
-      if (indicator) indicator.textContent = 'Keeping the displayed Calendar; automatic checks will retry shortly.';
       setTimeout(() => void startUpdates(), 20000);
     }
     }
