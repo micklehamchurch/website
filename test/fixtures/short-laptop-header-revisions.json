@@ -1,5 +1,7 @@
 {
   "fac0fd4d14b218fe8887ed3f1007eda1836c2f454f87c015bde0f1a95579a8ff": "public-header.js",
   "cedb0f5a7f7f3cdad150280f40cc4322250e548cd66cf49145cb8d3313504389": "site.js",
-  "20e419ca4a303128939fa206b4657bc3cedd30558d221b6967138ff02e0a1aab": "build-typography-preview.js"
+  "20e419ca4a303128939fa206b4657bc3cedd30558d221b6967138ff02e0a1aab": "build-typography-preview.js",
+  "6d9f8a14f33ce20f714c3a0b8ba3b46741fa94802e03792a163fcc23da611648": "header-navigation.css",
+  "6878da38f710ead5ac44085de6fb5fb98845d51d795e5df9e76cf0f8e7e55004": "home-critical.css"
 }

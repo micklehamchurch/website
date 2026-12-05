@@ -33,11 +33,11 @@
   let contentManagedSlugs = new Set();
   let documentGroups = [];
   let recordsReady = false;
-  const sharedCalendar = { loaded: false, busy: false, dirty: false, conflict: false, error: '', message: '', sha: null, sourceSha: null };
+  const sharedCalendar = { mode:'google',lastGoogleAt:null,syncStatus:null,loaded: false, busy: false, dirty: false, conflict: false, error: '', message: '', sha: null, sourceSha: null };
   const googleSync = {busy:false,review:null,message:'Not checked yet.',checkedAt:null,lastSuccessfulSync:null,status:null,statusBusy:false,statusLoaded:false,statusError:''};
   const meaningfulGoogleReport = report => !!report && (['additions','updates','removals','missing','conflicts','unsupported'].some(k=>(report[k]||[]).length) || report.warnings.length);
   function googleSyncPanel() {
-    if (!window.AdminShell?.owner() || currentView()==='calendar') return '<p class="admin-section-note">Alison maintains Google Calendar. Website events synchronise automatically.</p>';
+    if (sharedCalendar.mode==='manual'||!window.AdminShell?.owner()||currentView()==='calendar') return '';
     const report=googleSync.review?.report, status=googleSync.status, run=status?.lastAutomatic;
     const when=value=>value?safe(new Date(value).toLocaleString('en-GB')):'Not yet';
     const resultNames={'up-to-date':'Everything is up to date','updated':'Safe updates applied','needs-review':'Attention needed — review the items below','failed':'Automatic check failed','concurrent-change':'An editor changed Calendar — safely deferred'};
@@ -59,7 +59,7 @@
   window.setInterval?.(()=>{if(currentView()==='calendar'&&!document.hidden)void loadGoogleSyncStatus();},5*60*1000);
   async function googleSyncAction(apply=false) {
     if(googleSync.busy||googleSync.statusBusy||sharedCalendar.busy||sharedCalendar.dirty)return;
-    if(apply && (!googleSync.review?.canApply || !window.confirm('Apply the reviewed safe Google Calendar updates to the preview website? Conflicts and uncertain removals will not be applied.')))return;
+    if(apply && (!googleSync.review?.canApply || !window.confirm('Replace the website Calendar with the reviewed Google snapshot? Website-only events will be removed and the previous snapshot backed up.')))return;
     googleSync.busy=true;googleSync.message=apply?'Applying reviewed safe updates…':'Checking Alison’s Google Calendar…';render({focus:false});
     const api=window.churchGoogleSyncApi;
     const result=api ? await (apply?api.apply(googleSync.review):api.check()) : {ok:false,error:'authentication-required'};
@@ -67,13 +67,32 @@
     if(!result.ok){googleSync.review=null;googleSync.message=({ 'authentication-required':'Sign in and authorise the Admin API connection, then try again.', 'administrator-required':'This account does not have administrator access.', 'review-again':'Calendar or Google data changed. Reload Calendar and check Google again before applying.', 'sync-unavailable':'The check or publication could not be confirmed. Reload Calendar before retrying.' })[result.error]||'Check could not be completed. Reload Calendar and try again.';}
     else {
       googleSync.review=apply?null:result;googleSync.checkedAt=result.checkedAt;googleSync.lastSuccessfulSync=result.lastSuccessfulSync;
-      googleSync.message=apply?(result.unchanged?'Google Calendar is already up to date.':'Safe updates saved to the preview website. The public website is rebuilding.'):meaningfulGoogleReport(result.report)?'Check complete: '+result.report.additions.length+' additions, '+result.report.updates.length+' updates, '+result.report.conflicts.length+' conflicts, '+result.report.missing.length+' missing. Review before applying.':'Everything is up to date — '+result.report.unchanged.length+' events checked.';
+      const counts=result.report?.counts;
+      googleSync.message=apply?(result.unchanged?'Google Calendar is already up to date.':'Google snapshot saved. Public deployment follows.'):counts?'Review: '+counts.added+' additions, '+counts.updated+' changes, '+counts.removed+' removals; '+(result.report.untitledIncluded||0)+' untitled entries displayed as (No title).':'Calendar review complete.';
       if(apply){await loadSharedCalendar();if(result.calendarChanged && window.monitorPublishedCalendar)window.monitorPublishedCalendar(result.calendarSha,()=>{googleSync.message='Safe Google updates are saved and the public Calendar data is deployed.';render({focus:false});},()=>{googleSync.message='Safe Google updates are saved; public deployment has not yet been confirmed.';render({focus:false});});}
     }
     render({focus:false});
     void loadGoogleSyncStatus();
   }
-  const calendarCanEdit = () => sharedCalendar.loaded && !sharedCalendar.busy && !googleSync.busy && !sharedCalendar.conflict;
+  const calendarCanEdit = () => sharedCalendar.mode==='manual' && sharedCalendar.loaded && !sharedCalendar.busy && !googleSync.busy && !sharedCalendar.conflict;
+  function calendarModePanel(){
+    const google=sharedCalendar.mode==='google',run=googleSync.status?.lastAutomatic||(sharedCalendar.syncStatus?.lastResult?{result:sharedCalendar.syncStatus.lastResult}:null);
+    const owner=window.AdminShell?.owner();
+    return '<div class="admin-section-note"><strong>Calendar mode: '+(google?'Google Calendar':'Manual Admin')+'</strong><p>'+(google?'Events mirror Alison’s designated Google Calendar. Manual changes are locked.':'Manage events here. Google synchronisation is paused.')+'</p><p role="status">'+(run?'Last automatic check: '+safe(run.result):(sharedCalendar.loaded?'Synchronisation status unavailable.':'Synchronisation status is loading.'))+'</p>'+(owner?'<button type="button" class="admin-button secondary" data-action="switch-calendar-mode" '+(sharedCalendar.busy||googleSync.busy||!sharedCalendar.loaded?'disabled':'')+'>Review switch to '+(google?'Manual Admin':'Google Calendar')+'</button>'+(google?'<button type="button" class="admin-button secondary" data-action="google-check" '+(googleSync.busy||sharedCalendar.busy?'disabled':'')+'>Review Google snapshot</button><p role="status">'+safe(googleSync.message)+'</p>'+(googleSync.review?.canApply?'<button type="button" class="admin-button" data-action="google-apply" '+(googleSync.busy||sharedCalendar.busy?'disabled':'')+'>Apply reviewed Google snapshot</button>':''):''):'')+'</div>';
+  }
+  async function switchCalendarMode(){
+    if(!window.AdminShell?.owner()||!sharedCalendar.loaded||sharedCalendar.busy||googleSync.busy||sharedCalendar.dirty)return;
+    const target=sharedCalendar.mode==='google'?'manual':'google',api=window.churchCalendarApi;
+    sharedCalendar.busy=true;render({focus:false});
+    try{const review=await api.mode({operation:'review',target});if(!review.ok)throw Error();
+      const c=review.counts;
+      if(!window.confirm('Switch to '+(target==='manual'?'Manual Admin mode using the latest successful Google snapshot':'Google Calendar mode, replacing the manual snapshot')+'? '+c.added+' added, '+c.updated+' changed, '+c.removed+' removed. The previous snapshot is backed up.'))return;
+      const result=await api.mode({operation:'apply',target,headSha:review.headSha,reviewDigest:review.reviewDigest,confirm:true});if(!result.ok)throw Error();
+      sharedCalendar.dirty=false;googleSync.statusLoaded=false;sharedCalendar.message='Calendar mode switched. Reloading…';
+    }catch{sharedCalendar.message='The mode switch was not confirmed. Reload Calendar and review again; a successful Google snapshot is required before manual mode.';}
+    finally{sharedCalendar.busy=false;render({focus:false});}
+    await loadSharedCalendar();
+  }
   function calendarData() {
     const clean = item => { const { _origin, ...event } = item; return event; };
     return { hiddenEventIds: [...demoState.calendar.deleted], overrides: Object.values(demoState.calendar.updated).map(clean), events: demoState.calendar.created.map(clean), ...(demoState.calendar.series?.length ? {series:demoState.calendar.series} : {}), ...(demoState.calendar.exceptions?.length ? {exceptions:demoState.calendar.exceptions} : {}) };
@@ -105,7 +124,7 @@
     if (result.ok) {
       baseEvents = result.feedItems;
       demoState.calendar = { created: result.calendar.events, updated: Object.fromEntries(result.calendar.overrides.map(item => [item.id, item])), deleted: result.calendar.hiddenEventIds, series: result.calendar.series || [], exceptions: result.calendar.exceptions || [] };
-      Object.assign(sharedCalendar, { loaded: true, dirty: false, conflict: false, sha: result.sha, sourceSha: result.sourceSha, message: 'Shared Dev Calendar loaded. Edits remain staged until you publish.' });
+      Object.assign(sharedCalendar, {mode:result.mode,lastGoogleAt:result.lastGoogleAt,syncStatus:result.syncStatus, loaded: true, dirty: false, conflict: false, sha: result.sha, sourceSha: result.sourceSha, message:result.mode==='google'?'Google Calendar mode. Alison manages events in the designated Google Calendar.':'Manual Admin mode. Edits remain staged until you publish.' });
     } else { sharedCalendar.error = result.category; sharedCalendar.message = api?.message(result.category) || 'Sign in and authorise the Admin API connection, then reload Calendar.'; }
     render({ focus: false });
   }
@@ -367,7 +386,7 @@
       externalLink: item.externalLink || item.sourceUrl || '',
       status: item.status || 'published',
       timeZone: item.timeZone || 'Europe/London',
-      allDay: item.allDay === true, seriesId: item.seriesId, occurrenceStart: item.occurrenceStart,
+      allDay: item.allDay === true, homeService:item.homeService === true, seriesId: item.seriesId, occurrenceStart: item.occurrenceStart,
       _origin: item._origin
     };
   }
@@ -384,10 +403,10 @@
     const action = `<div class="admin-heading-actions"><a class="admin-button secondary" href="../calendar.html" target="_blank" rel="noopener noreferrer">Preview public calendar ↗</a><button class="admin-button secondary" type="button" data-action="reload-calendar" ${sharedCalendar.busy || googleSync.busy ? 'disabled' : ''}>Reload shared Calendar</button><button class="admin-button" type="button" data-action="add" data-kind="calendar" ${calendarCanEdit() ? '' : 'disabled'}>＋ Add event</button><button class="admin-button" type="button" data-action="publish-calendar" ${calendarCanEdit() && sharedCalendar.dirty ? '' : 'disabled'}>${sharedCalendar.busy ? 'Please wait…' : 'Publish changes'}</button></div>`;
     return `${pageHeading('PREVIEW WEBSITE', 'Events', 'Add, edit or remove events, then publish your staged changes to the shared website.', action)}
       ${sharedCalendar.dirty ? `<div class="admin-calendar-pending" role="status" aria-live="polite"><div><strong>${sharedCalendar.busy ? 'Publishing Calendar changes…' : sharedCalendar.error ? 'Publication not confirmed' : 'Unpublished Calendar changes'}</strong><p>${sharedCalendar.error ? 'Do not assume the website has changed. Your staged changes remain here; check the message below before continuing.' : sharedCalendar.busy ? 'Please wait for confirmation. The public website updates after deployment.' : 'Removing an event here does not remove it from the website yet. Choose Publish changes to save your edits and removals.'}</p></div><button class="admin-button" type="button" data-action="publish-calendar-pending" ${calendarCanEdit() ? '' : 'disabled'}>${sharedCalendar.busy ? 'Publishing…' : 'Publish changes'}</button></div>` : ''}
-      <div class="admin-section-note"><strong>Calendar changes require publication.</strong> Add, edit and delete work in this preview first. Publish changes saves them to the shared website; deployment follows. Draft events stay out of the public Calendar.</div>
+      <div class="admin-section-note"><strong>${sharedCalendar.mode==='google'?'Google Calendar is authoritative.':'Calendar changes require publication.'}</strong> ${sharedCalendar.mode==='google'?'The existing management controls become available in Manual Admin mode.':'Add, edit and delete work in this preview first. Publish changes saves them to the shared website; deployment follows. Draft events stay out of the public Calendar.'}</div>
       <p role="status">${safe(sharedCalendar.message || 'Sign in, then load the shared Calendar.')}</p>
       <div class="admin-list-toolbar"><label for="calendar-filter">Find an event</label><input id="calendar-filter" type="search" placeholder="Search title, date or location"><span>${records.length} items shown</span></div>
-      ${googleSyncPanel()}${calendarSeriesPanel()}<fieldset class="admin-calendar-records" aria-label="Calendar events" ${calendarCanEdit() ? '' : 'disabled'}><div class="admin-cms-list" id="calendar-records">${sharedCalendar.loaded ? records.map(item => recordCard('calendar', item)).join('') || '<p class="admin-empty">No calendar items match this view.</p>' : ''}</div></fieldset>`;
+      ${calendarModePanel()}${googleSyncPanel()}${calendarSeriesPanel()}<fieldset class="admin-calendar-records" aria-label="Calendar events"><div class="admin-cms-list" id="calendar-records">${sharedCalendar.loaded ? records.map(item => recordCard('calendar', item)).join('') || '<p class="admin-empty">No calendar items match this view.</p>' : ''}</div></fieldset>`;
   }
   function articleDateToInput(value) {
     const match = String(value || '').match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
@@ -455,7 +474,7 @@
     const origin = kind === 'calendar' ? '<span class="admin-status feed">Shared Dev / staged content</span>' : item._origin === 'repository' ? '<span class="admin-status feed">Current website content</span>' : '<span class="admin-status demo">Website item</span>';
     const sample = kind === 'news' && item.demo ? '<span class="admin-status demo">Illustration</span>' : '';
     const image = fields.image ? `<figure class="admin-record-media"><img class="admin-record-image" src="${escAttr(fields.image)}" alt="${safe(imageAlt(fields.image))}">${images.some(item => item.value === fields.image) ? '<figcaption class="admin-image-caption">Illustrative image</figcaption>' : ''}</figure>` : '';
-    return `<article class="admin-cms-card ${fields.image ? 'has-image' : ''}" data-record-card data-search="${escAttr(`${title} ${fields.category} ${fields.location || ''} ${fields.summary || ''} ${fields.date}`.toLowerCase())}">${image}<div class="admin-cms-card-main"><div class="admin-record-meta"><span>${safe(fields.category)}</span><span>${safe(date)}${time}</span>${origin}${sample}<span class="admin-status ${fields.status === 'draft' ? 'draft' : ''}">${fields.status === 'draft' ? 'Draft' : kind === 'calendar' ? 'Public after publishing' : 'Published'}</span></div><h2>${safe(title)}</h2><p>${safe(description || (kind === 'calendar' ? 'No location supplied' : 'No summary supplied'))}</p><div class="admin-actions"><button class="admin-button secondary small" type="button" data-action="preview" data-kind="${kind}" data-id="${escAttr(fields.id)}">Preview</button><button class="admin-button secondary small" type="button" data-action="edit" data-kind="${kind}" data-id="${escAttr(fields.id)}">Edit</button>${kind === 'news' ? '' : `<button class="admin-button secondary small" type="button" data-action="toggle-status" data-kind="${kind}" data-id="${escAttr(fields.id)}">${fields.status === 'draft' ? (kind === 'calendar' ? 'Mark for publication' : 'Restore from draft') : 'Move to draft'}</button><button class="admin-button danger small" type="button" data-action="delete" data-kind="${kind}" data-id="${escAttr(fields.id)}">Delete</button>`}</div></div></article>`;
+    return `<article class="admin-cms-card ${fields.image ? 'has-image' : ''}" data-record-card data-search="${escAttr(`${title} ${fields.category} ${fields.location || ''} ${fields.summary || ''} ${fields.date}`.toLowerCase())}">${image}<div class="admin-cms-card-main"><div class="admin-record-meta"><span>${safe(fields.category)}</span><span>${safe(date)}${time}</span>${origin}${sample}<span class="admin-status ${fields.status === 'draft' ? 'draft' : ''}">${fields.status === 'draft' ? 'Draft' : kind === 'calendar' ? 'Public after publishing' : 'Published'}</span></div><h2>${safe(title)}</h2><p>${safe(description || (kind === 'calendar' ? 'No location supplied' : 'No summary supplied'))}</p><div class="admin-actions"><button class="admin-button secondary small" type="button" data-action="preview" data-kind="${kind}" data-id="${escAttr(fields.id)}">Preview</button><button class="admin-button secondary small" type="button" data-action="edit" ${kind === 'calendar' && !calendarCanEdit() ? 'disabled' : ''} data-kind="${kind}" data-id="${escAttr(fields.id)}">Edit</button>${kind === 'news' ? '' : `<button class="admin-button secondary small" type="button" data-action="toggle-status" ${kind === 'calendar' && !calendarCanEdit() ? 'disabled' : ''} data-kind="${kind}" data-id="${escAttr(fields.id)}">${fields.status === 'draft' ? (kind === 'calendar' ? 'Mark for publication' : 'Restore from draft') : 'Move to draft'}</button><button class="admin-button danger small" type="button" data-action="delete" ${kind === 'calendar' && !calendarCanEdit() ? 'disabled' : ''} data-kind="${kind}" data-id="${escAttr(fields.id)}">Delete</button>`}</div></div></article>`;
   }
   function imageAlt(path) { return images.find(item => item.value === path)?.alt || 'News story image'; }
 
@@ -743,6 +762,7 @@
         ${field('Event name', 'title', current.title, { required: true, full: true, placeholder: 'Enter a clear event name' })}
         ${field('Date', 'date', current.date, { type: 'date', required: true })}
         ${field('All day', 'allDay', current.allDay ? 'true' : '', {choices: [['','Timed event'],['true','All-day event']]})}
+        ${field('Homepage Sunday service', 'homeService', current.homeService ? 'true' : '', {choices: [['','Not shown in Next Sunday card'],['true','Main-church Sunday service']],hint:'Select only for a main-church Sunday service. The homepage design is unchanged.'})}
         ${field('Start time', 'startTime', current.startTime, { type: 'time', required: true })}
         ${field('End date', 'endDate', current.endDate, { type: 'date', hint: 'Timed events: blank means the same date. All-day events: choose the following date (exclusive end).' })}
         ${field('End time', 'endTime', current.endTime, { type: 'time', required: true })}
@@ -861,7 +881,7 @@
     let value;
     if (kind === 'calendar') {
       const recordId = id || idFor('event');
-      value = { ...oldItem, id: recordId, title: values.title.trim(), ...calendarFormTimes(values), timeZone: oldItem?.timeZone || 'Europe/London', location: values.location.trim(), description: values.description.trim(), category: values.category, image: values.image, externalLink: values.externalLink.trim(), status: values.status };
+      value = { ...oldItem, id: recordId, title: values.title.trim(), ...calendarFormTimes(values), timeZone: oldItem?.timeZone || 'Europe/London', location: values.location.trim(), description: values.description.trim(), category: values.category, image: values.image, externalLink: values.externalLink.trim(), status: values.status,homeService:values.homeService==='true' };
       const model = window.churchRecurrence;
       if (oldItem?.seriesId && values.seriesScope === 'occurrence') {
         const {id: generatedId, seriesId, occurrenceStart, _origin, timeZone, uid, ...changes} = value; stageOccurrence(oldItem, changes);
@@ -1029,6 +1049,7 @@
     }
     if (action === 'restore-calendar-occurrence') { if (calendarCanEdit()) {demoState.calendar.exceptions=demoState.calendar.exceptions.filter(e=>e.seriesId!==id||e.occurrenceStart!==button.dataset.start);calendarStaged('Occurrence restored');render({focus:false});} return; }
     if (action === 'google-check' || action === 'google-apply') { void googleSyncAction(action === 'google-apply'); return; }
+    if (action === 'switch-calendar-mode') { void switchCalendarMode(); return; }
     if (action === 'reload-calendar') { void loadSharedCalendar(); return; }
     if (action === 'publish-calendar' || action === 'publish-calendar-pending') { void publishCalendar(); return; }
     if (action === 'add-contact') { openContactEditor('', button.dataset.section || ''); return; }

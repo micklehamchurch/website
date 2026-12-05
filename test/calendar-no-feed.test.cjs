@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { buildCalendar } = require('../azure-function/src/calendar-model');
+const { buildCalendar } = require('../calendar-projection-model.cjs');
 const calendar = require('../_content/calendar.json');
 const {before} = require('./fixtures/calendar-stage1-expected.cjs');
 const empty = { hiddenEventIds: [], overrides: [], events: [] };
@@ -24,10 +24,11 @@ test('generated public Calendar and search correspond to current authoritative c
 
 test('no-feed mode supports empty, draft, one-off and recurring Calendars', () => {
   assert.deepEqual(buildCalendar(null, empty).items, []);
-  const event = calendar.events[0];
+  const event = {id:'synthetic-calendar-test',title:'Synthetic service',start:'2027-01-03T10:00',end:'2027-01-03T11:00',timeZone:'Europe/London',location:'Synthetic church',status:'published'};
   assert.equal(buildCalendar(null, {...empty, events:[event]}).items.length,1);
   assert.equal(buildCalendar(null, {...empty, events:[{...event,status:'draft'}]}).items.length,0);
-  assert.equal(buildCalendar(null, {...empty, series:[calendar.series[0]],exceptions:[]}).items.length,15);
+  const series={...event,id:'synthetic-repeat',recurrence:{frequency:'weekly',interval:1,weekdays:[0],end:{type:'count',count:2}}};
+  assert.equal(buildCalendar(null, {...empty, series:[series],exceptions:[]},{range:{from:'2027-01-01',to:'2027-12-31'}}).items.length,2);
 });
 test('configured malformed feeds still fail; no-feed cannot reference hidden or overridden feed IDs', () => {
   for (const source of ['', 'broken', 'BEGIN:VCALENDAR\nEND:VCALENDAR', undefined, {}]) assert.throws(()=>buildCalendar(source,empty));

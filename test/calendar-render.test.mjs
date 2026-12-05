@@ -47,6 +47,28 @@ test('existing Calendar renders empty event data without an invalid initial mont
 });
 test('generated recurring all-day events show All day and export date-only Google dates',async()=>{const item={...event,id:'series@2026-12-01T00:00',seriesId:'series',occurrenceStart:'2026-12-01T00:00',start:'2026-12-01T00:00',end:'2026-12-02T00:00',allDay:true};const h=await renderFixture([item]);assert.match(h.eventButton(item),/All day/);h.select('#calendar-grid').listeners.click({target:{closest:()=>({dataset:{eventId:item.id}})}});assert.match(h.select('#event-detail-content').innerHTML,/All day/);assert.match(h.select('#event-detail-content').innerHTML,/dates=20261201%2F20261202/)});
 
+test('untitled Google display fallback remains accessible and a title correction refreshes the same event',async()=>{
+  const item={...event,id:'google-synthetic',title:'(No title)',start:'2026-12-31T00:00',end:'2027-01-01T00:00',allDay:true};
+  const h=await renderFixture([item]);
+  assert.match(h.eventButton(item),/aria-label="All day \(No title\), Thursday 31 December"/);
+  h.select('#calendar-grid').listeners.click({target:{closest:()=>({dataset:{eventId:item.id}})}});
+  assert.equal(h.select('#event-detail-title').textContent,'(No title)');
+  assert.match(h.select('#event-detail-content').innerHTML,/dates=20261231%2F20270101/);
+  h.refresh({timeZone:'Europe/London',items:[{...item,title:'Corrected title'}]});
+  assert.equal(h.select('#event-detail-title').textContent,'Corrected title');
+  assert.equal(h.buttons(h.select('#calendar-grid')).length,1);
+});
+
+test('public Calendar omits sync status markup while retaining its live update watcher',()=>{
+  const html=fs.readFileSync(new URL('../calendar.html',import.meta.url),'utf8');
+  assert(!html.includes('calendar-refresh-status'));
+  assert(!script.includes('Last automatic check'));
+  assert(script.includes('watchCalendar({'));
+  const admin=fs.readFileSync(new URL('../admin/admin.js',import.meta.url),'utf8');
+  assert(admin.includes('Last automatic check:'));
+  assert(admin.includes('untitledIncluded'));
+});
+
 test('Today uses visitor local date after backward/forward navigation, with date semantics and no reload', async () => {
   class VisitorDate extends Date { constructor(...args) { super(...(args.length ? args : ['2027-05-12T12:00:00Z'])); } getFullYear() { return 2027; } getMonth() { return 4; } getDate() { return 12; } }
   const h = await renderFixture([{...event,start:'2027-01-01T10:00',end:'2027-01-01T11:00'},{...event,id:'last',start:'2027-12-01T10:00',end:'2027-12-01T11:00'}],VisitorDate);
