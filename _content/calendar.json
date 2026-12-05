@@ -2737,8 +2737,21 @@
       "timeZone": "Europe/London",
       "status": "published",
       "homeService": false
+    },
+    {
+      "id": "event-80bd9f5a-50ef-469c-b875-e02431277b58",
+      "title": "Chapel Coffee Morning",
+      "start": "2026-12-05T10:00",
+      "end": "2026-12-05T12:00",
+      "timeZone": "Europe/London",
+      "allDay": false,
+      "location": "Westhumble Chapel",
+      "description": "Coffee and cakes",
+      "category": "Community",
+      "image": "",
+      "externalLink": "",
+      "status": "published",
+      "homeService": false
     }
-  ],
-  "series": [],
-  "exceptions": []
+  ]
 }
