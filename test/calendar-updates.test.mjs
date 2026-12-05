@@ -4,7 +4,7 @@ import { calendarVersion, watchCalendar, CALENDAR_CHECK_MS } from '../calendar-u
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
-const { buildCalendar } = require('../azure-function/src/calendar-model');
+const { buildCalendar } = require('../calendar-projection-model.cjs');
 const event = { id: 'one', title: 'Public event', start: '2026-12-01T10:00', end: '2026-12-01T11:00', location: 'Church', timeZone: 'Europe/London' };
 const data = items => ({ timeZone: 'Europe/London', items });
 const sha = 'a'.repeat(40);

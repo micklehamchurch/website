@@ -10,7 +10,7 @@ export function createGoogleSyncApi({getToken,fetchImpl=fetch}) {
       let token;try{token=await getToken();}catch{return{ok:false,error:'authentication-required'};}if(!token)return{ok:false,error:'authentication-required'};
       const result=await fetchImpl(statusOnly?URL+'/status':URL,{method,cache:'no-store',credentials:'omit',signal:controller.signal,headers:{Authorization:`Bearer ${token}`,...(review?{'Content-Type':'application/json'}:{})},...(review?{body:JSON.stringify({headSha:review.headSha,calendarSha:review.calendarSha,registrySha:review.registrySha,reviewDigest:review.reviewDigest,confirm:true})}:{})});
       if(!result.ok)return{ok:false,error:result.status===401?'authentication-required':result.status===403?'administrator-required':result.status===409?'review-again':'sync-unavailable'};
-      const data=await result.json();if(data.ok!==true||(statusOnly?data.automaticSynchronization!=='on':!data.report||!Array.isArray(data.report.additions)||typeof data.canApply!=='boolean'))throw Error();
+      const data=await result.json();if(data.ok!==true||(statusOnly?!['on','off'].includes(data.automaticSynchronization):!data.report||!Array.isArray(data.report.additions)||typeof data.canApply!=='boolean'))throw Error();
       return data;
     } catch{return{ok:false,error:'sync-unavailable'};}finally{clearTimeout(timeout);busy=false;}
   }

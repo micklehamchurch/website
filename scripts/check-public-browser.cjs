@@ -71,7 +71,7 @@ async function checkHome(page, width) {
     ['Latest Service', 'Pews News', 'Parish Magazine', 'Remembrance Sunday']);
   assert.deepEqual(await hrefs(cards.locator('.parish-card-media')), [
     'https://www.youtube.com/watch?v=' + JSON.parse(require('node:fs').readFileSync(path.join(__dirname, '..', 'sunday-service.json'),'utf8')).video.id, 'pews-news/2026-11-29.html',
-    'parish-magazine.html#edition-2026-11', 'news/we-will-remember-them.html',
+    'parish-magazine.html#edition-2026-12', 'news/we-will-remember-them.html',
   ]);
   await expect(cards.nth(1).locator('img')).toHaveAttribute('src', /pews-advent-2026-11-29-640\.webp$/);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'Homepage horizontal overflow');

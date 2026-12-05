@@ -5,8 +5,14 @@ import vm from 'node:vm';
 import { calendarMessage } from './calendar-api.mjs';
 const code = fs.readFileSync(new URL('./admin.js', import.meta.url), 'utf8');
 const feed = { id: 'feed-id', uid: 'source-uid', title: 'Feed event', start: '2026-12-01T10:00:00', end: '2026-12-01T11:00:00', timeZone: 'Europe/London', location: 'Church', description: 'Feed description', sourceUrl: 'https://example.org', geo: { latitude: 51, longitude: 0 }, address: 'Original address' };
-const initial = () => ({ ok: true, sha: 'a'.repeat(40), sourceSha: 'b'.repeat(40), feedItems: [structuredClone(feed)], calendar: { hiddenEventIds: [], overrides: [], events: [] } });
-async function harness({ load = initial, publish = async () => ({ ok: true, sha: 'c'.repeat(40) }) } = {}) {
+const initial = () => ({ mode:'manual', ok: true, sha: 'a'.repeat(40), sourceSha: 'b'.repeat(40), feedItems: [structuredClone(feed)], calendar: { hiddenEventIds: [], overrides: [], events: [] } });
+test('Google mode blocks editor add, edit, deletion and publication while retaining controls',async()=>{
+ const h=await harness({load:()=>({...initial(),mode:'google'})});
+ const html=h.node('#admin-content').innerHTML;assert.match(html,/Calendar mode: Google Calendar/);assert.match(html,/data-action="add"/);
+ for(const action of ['add','edit','delete','publish-calendar'])h.click(action,'calendar',feed.id);
+ await h.flush();assert.equal(h.calls.filter(c=>c.method==='PUT').length,0);assert(!h.node('#admin-dialog').innerHTML.includes('admin-editor-form'));
+});
+async function harness({ load = initial, publish = async () => ({ mode:'manual', ok: true, sha: 'c'.repeat(40) }) } = {}) {
   const elements = new Map(), listeners = {}, calls = [], storage = [], monitors = [];
   const node = selector => {
     if (!elements.has(selector)) elements.set(selector, { innerHTML: '', textContent: '', dataset: {}, hidden: false, listeners: {}, classList: { toggle() {}, add() {}, remove() {} }, querySelector: node, querySelectorAll: () => [], setAttribute() {}, focus() {}, showModal() {}, close() {}, reportValidity: () => true,
@@ -56,7 +62,7 @@ test('actual editor stages Add/Delete, confirms publishing and prevents duplicat
   const payload = h.calls[1].payload;
   assert.deepEqual(payload.calendar.hiddenEventIds, [feed.id]); assert.equal(payload.calendar.events[0].title, 'New event');
   assert.match(h.node('#admin-content').innerHTML, /Publishing Calendar/);
-  resolve({ ok: true, sha: 'c'.repeat(40) }); await h.flush();
+  resolve({ mode:'manual', ok: true, sha: 'c'.repeat(40) }); await h.flush();
   assert.match(h.node('#admin-content').innerHTML, /published successfully/);
 });
 test('actual editor keeps staged data on conflict and requires explicit reload before another publication', async () => {

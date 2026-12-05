@@ -6,8 +6,8 @@ const sha = 'a'.repeat(40), sourceSha = 'b'.repeat(40), commitSha = 'c'.repeat(4
 const calendar = { hiddenEventIds: [], overrides: [], events: [] };
 test('Calendar loads shared backend and publishes only scoped fields using separate API bearer token', async () => {
   const calls = [];
-  const api = createCalendarApi({ getToken: async () => 'synthetic-token', fetchImpl: async (url, options) => { calls.push({ url, options }); return Response.json(options.method === 'GET' ? { ok: true, sha, sourceSha, calendar, feedItems: [] } : { ok: true, sha, commitSha, privateToken: 'must-not-be-returned' }); } });
-  assert.deepEqual(await api.load(), { ok: true, sha, sourceSha, calendar, feedItems: [] });
+  const api = createCalendarApi({ getToken: async () => 'synthetic-token', fetchImpl: async (url, options) => { calls.push({ url, options }); return Response.json(options.method === 'GET' ? { ok: true, sha, sourceSha, calendar, feedItems: [],mode: 'manual',lastGoogleAt:null,syncStatus:null } : { ok: true, sha, commitSha, privateToken: 'must-not-be-returned' }); } });
+  assert.deepEqual(await api.load(), { ok: true, sha, sourceSha, calendar, feedItems: [],mode: 'manual',lastGoogleAt:null,syncStatus:null });
   assert.deepEqual(await api.publish({ sha, sourceSha, calendar, branch: 'main', path: 'x' }), { ok: true, sha, commitSha, unchanged: false });
   for (const { url, options } of calls) { assert.equal(url, CALENDAR_URL); assert.match(url, /\/api\/calendar$/); assert.equal(options.headers.Authorization, 'Bearer synthetic-token'); assert.equal(options.cache, 'no-store'); }
   assert.deepEqual(JSON.parse(calls[1].options.body), { sha, sourceSha, calendar });
@@ -35,9 +35,9 @@ test('MSAL bridge acquires the Admin API scope and exposes operations without ex
   const previous = globalThis.window; globalThis.window = {};
   try {
     let requested;
-    attachCalendarApi({ acquireTokenSilent: async request => { requested = request; return { accessToken: 'synthetic' }; } }, () => ({ id: 'test-account' }), async () => Response.json({ ok: true, sha, sourceSha, calendar, feedItems: [] }));
+    attachCalendarApi({ acquireTokenSilent: async request => { requested = request; return { accessToken: 'synthetic' }; } }, () => ({ id: 'test-account' }), async () => Response.json({ ok: true, sha, sourceSha, calendar, feedItems: [],mode: 'manual',lastGoogleAt:null,syncStatus:null }));
     assert.equal((await window.churchCalendarApi.load()).ok, true);
     assert.deepEqual(requested.scopes, [ADMIN_API_SCOPE]);
-    assert.deepEqual(Object.keys(window.churchCalendarApi).sort(), ['load', 'message', 'publish']);
+    assert.deepEqual(Object.keys(window.churchCalendarApi).sort(), ['load', 'message', 'mode', 'publish']);
   } finally { globalThis.window = previous; }
 });
