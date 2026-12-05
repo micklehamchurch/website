@@ -623,6 +623,7 @@ home-concert-art.svg
 home-concert.js
 home-critical.css
 home-hero-carousel.js
+home-hero-layout.js
 home-hero-photos.js
 home-news.js
 home-next-service-data.json

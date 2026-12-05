@@ -15,7 +15,7 @@
     element.querySelector('p').textContent = `“${verse.quotation.trim()}”`;
     element.querySelector('cite').textContent = model.citation(verse);
     // Long quotations use the same safe reading flow as narrow screens.
-    if (matchMedia('(min-width: 1000px)').matches && verse.quotation.length <= 160) hero.append(element);
+    if (matchMedia('(min-width: 1440px)').matches && verse.quotation.length <= 160) hero.append(element);
     else anchor.after(element);
   }
   async function refresh() {
