@@ -371,24 +371,24 @@
       "photo": {
         "variants": [
           {
-            "src": "assets/images/contacts/profiles/photo-da8c007c-7487-4569-b772-f39519ef97fe-400.webp",
-            "width": 300,
+            "src": "assets/images/contacts/profiles/photo-e28ef92f-a203-43a1-9985-f4aa2eed3301-400.webp",
+            "width": 267,
             "height": 400,
-            "bytes": 16404
+            "bytes": 11620
           },
           {
-            "src": "assets/images/contacts/profiles/photo-da8c007c-7487-4569-b772-f39519ef97fe-800.webp",
-            "width": 600,
+            "src": "assets/images/contacts/profiles/photo-e28ef92f-a203-43a1-9985-f4aa2eed3301-800.webp",
+            "width": 533,
             "height": 800,
-            "bytes": 61020
+            "bytes": 39200
           }
         ],
         "position": "top"
       },
       "photoFraming": {
-        "zoom": 1.34,
-        "x": 61,
-        "y": 16
+        "zoom": 1.72,
+        "x": 73,
+        "y": 36
       }
     },
     {
