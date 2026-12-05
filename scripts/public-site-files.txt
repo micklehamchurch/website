@@ -799,3 +799,5 @@ pews-news/2026-11-29.html
 assets/images/giving/mickleham-donation-qr.png
 donation-actions.css
 drawer-giving.css
+assets/images/news-artwork/pews-christmas-fair-2026-12-06-1280.webp
+assets/images/news-artwork/pews-christmas-fair-2026-12-06-640.webp
