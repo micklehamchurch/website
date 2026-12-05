@@ -5,7 +5,10 @@ const path = require('node:path');
 const { createCalendarHandler, MAX_BODY_BYTES } = require('../src/calendar');
 const { buildCalendar } = require('../src/calendar-model');
 const { createInstallationClient } = require('../src/github-status');
-const editorial = JSON.parse(fs.readFileSync(path.join(__dirname, '../../_content/calendar.json'), 'utf8'));
+// API unit tests use isolated source-schema fixtures, not mutable church records.
+// The separately deployed Calendar Modes package and public projection have their
+// own retained integration/contract coverage; this source must not be redeployed.
+const editorial = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/calendar-editorial.json'), 'utf8'));
 const source = fs.readFileSync(path.join(__dirname, '../../test/fixtures/legacy-calendar.ics'), 'utf8');
 const identity = { auth_typ: 'aad', claims: Object.entries({ tid: '9188040d-6c67-4c5b-b112-36a304b66dad', oid: '00000000-0000-0000-f978-44e4d44cc925', sub: 'AAAAAAAAAAAAAAAAAAAAACmKQtkQPpxJMB93l8aduYc', iss: 'https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0' }).map(([typ, val]) => ({ typ, val })) };
 const SHA = 'a'.repeat(40), SOURCE_SHA = SHA, NEXT_SHA = 'c'.repeat(40), COMMIT = 'd'.repeat(40);
@@ -40,14 +43,17 @@ function fixture(options = {}) {
   return { handler, reads, writes, permissions };
 }
 
-test('Calendar GET loads complete editorial data and preserves every current feed event', async () => {
+test('Calendar GET loads complete isolated editorial data without changing permissions or source selectors', async () => {
   const f = fixture(); const result = await f.handler(request('GET'));
   assert.equal(result.status, 200); assert.deepEqual(result.jsonBody.calendar, editorial);
   assert.equal(result.jsonBody.sha, SHA); assert.equal(result.jsonBody.sourceSha, SOURCE_SHA);
   assert.equal(result.jsonBody.feedItems.length, 0); assert.equal(f.reads.length,1); assert.deepEqual(f.permissions, ['read']); assert.equal(f.writes.length, 0);
   for (const read of f.reads) assert.deepEqual({ owner: read.owner, repo: read.repo, ref: read.ref }, { owner: 'micklehamchurch', repo: 'website', ref: 'Dev' });
-  const generated = JSON.parse(fs.readFileSync(path.join(__dirname, '../../events.json'), 'utf8'));
-  assert.deepEqual(buildCalendar(null, editorial), generated);
+  assert.deepEqual(buildCalendar(null, editorial), {
+    sourceFile:null, editorialFile:'_content/calendar.json', timeZone:'Europe/London',
+    sourceTimeZone:'Europe/London', searchPages:['index.html','calendar.html','whats-on.html'],
+    items:editorial.events
+  });
 });
 
 test('Calendar auth rejects missing/malformed principal, non-admin and browser-supplied identity before GitHub access', async () => {

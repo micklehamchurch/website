@@ -1,0 +1,5 @@
+{
+  "revision": "666a1e0c12349d9418d96e56e565d6c31117d9b9",
+  "sha256": "631b3e9832d40b68a774008ede1fd606b7e7f765b6ed0d7e900e568770b901b6",
+  "addition": "\n/* The active Calendar retains the utility button's existing disc and dimensions. */\n.site-header .nav-calendar[aria-current=\"page\"],\n.site-header .nav-calendar[aria-current=\"page\"]:is(:hover, :focus-visible) {\n  color: #fff;\n  background: #193e30;\n  border-color: #193e30;\n}\n.site-header.option-d .option-b-actions .nav-calendar[aria-current=\"page\"] { background: transparent; }\n.site-header.option-d .option-b-actions .nav-calendar[aria-current=\"page\"]::before {\n  background: #193e30;\n  border-color: #193e30;\n}\n.site-header.option-d .option-b-actions .nav-calendar[aria-current=\"page\"]:hover::before { background: #24483b; }\n"
+}

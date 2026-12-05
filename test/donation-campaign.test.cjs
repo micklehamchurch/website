@@ -1,4 +1,5 @@
 const magazinePublication = require('./helpers/magazine-publication-snapshot.cjs');
+const calendarRelease = require('./helpers/calendar-release-snapshot.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -41,5 +42,5 @@ test('the homepage markup outside the existing donation card matches the Dev bas
   const normalize = html => html.replaceAll('\r','').replace('&giving=20261203-production', '')
     .replace(/home-critical\.css\?v=[a-f0-9]+/, 'home-critical.css')
     .replace(/<(?:a class="home-involvement-card" href="give\.html"|article class="home-involvement-card home-donation-card"[^>]*)><picture class="home-giving-artwork">[\s\S]*?\n(?=<a class="home-involvement-card")/, 'DONATION_CARD\n');
-  assert.equal(magazinePublication(normalize(read('index.html'))), magazinePublication(normalize(baseline)));
+  assert.equal(calendarRelease.home(magazinePublication(normalize(read('index.html')))), calendarRelease.home(magazinePublication(normalize(baseline))));
 });

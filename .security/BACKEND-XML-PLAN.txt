@@ -1,0 +1,13 @@
+BACKEND-XML-20261204 — 5 DECEMBER 2026
+Production remediation completed and verified in controlled Calendar/XML release.
+Live source revision27a3c6b81f8d9a1abdde3a792db7861c4b95b875.
+Exact approved Linux input ZIP SHA25660f26f1b847b27a34e46a69802f766c4cb2011ba031f94c845f47d8de1dcb27d.
+Mounted runtime parser5.12.1/builder1.3.2 and23 functions verified; Calendar/timers/authentication/permissions preserved. Do not rebuild/redeploy as part of this PR.
+
+THIS PR'S SOURCE-ONLY CORRECTION
+Dev previously resolved parser5.11.2/builder1.3.1. The separately reviewed one-file package-lock correction moves parser to5.12.1 and builder to1.3.2 with the required is-unsafe/strnum closure; no other dependency versions or application code changed. Retains @azure/core-xml's compatible range. No manifest override, broad audit fix or advisory suppression. Verify npm ci/npm ls/audit, API regressions and XML parent compatibility on the final head.
+The moderate parser advisories GHSA-474x-hrwr-fgx4 and GHSA-7cfw-w2rf-f3jc remain visible if any branch/lock is still vulnerable. Main/Dependabot PR19 is separate and must not be silently treated as merged. Repository lock approval is not backend deployment approval.
+
+DEPLOYMENT SAFETY
+Changing azure-function/package-lock.json matches the Azure push path. Therefore the future security merge MUST retain the reviewed current-head Azure veto and marked normal merge. Preparation-branch pushes and PR validation do not deploy. Do not dispatch the Azure workflow: repository Calendar source is not the actual deployed backend and must be aligned separately before a future controlled backend release.
+Production rollback remains the retained approved paired recovery; private migration must not restore an older Calendar snapshot. No Azure deployment/settings change is part of PR18.

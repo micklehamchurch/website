@@ -1,0 +1,7 @@
+HISTORICAL-VERIFIER-001 — OWNER APPROVED — 5 DECEMBER 2026
+
+The repository owner explicitly approved acceptance of only the previously reviewed immutable historical commit, file, rule, line range and fingerprint. The retired browser-only SHA-256 password mechanism was removed on 1 October 2026; current authentication uses Microsoft Entra and the Admin API. No evidence establishes a corresponding active credential. Historical password reuse remains unknown; any subsequently identified active reused credential must be remediated separately. No original password or verifier was recovered, displayed or tested.
+
+The exact reviewed record is accepted on the PR #18 preparation branch only. No broad file/value/history exclusion is introduced. Detection of new, copied or modified tuples remains blocking. Regression tests exercise the pending state explicitly and every changed tuple field even with this historical record accepted. Parser coverage restrictions are unchanged.
+
+This decision authorises the narrow exception and validation only. It does not authorise merging, deployment, visibility changes, retention changes or paid services.

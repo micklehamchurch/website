@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "items": [{
+    "id": "BACKEND-XML-20261204",
+    "status": "source-fixed-on-preparation-branch",
+    "riskAccepted": false,
+    "severity": "moderate",
+    "package": "fast-xml-parser",
+    "sourceLockfileVersion": "5.12.1",
+    "parent": "@azure/core-xml@1.6.0",
+    "minimumCommonPatchedVersion": "5.12.1",
+    "advisories": ["GHSA-474x-hrwr-fgx4", "GHSA-7cfw-w2rf-f3jc"],
+    "productionStatus": "verified-patched-in-controlled-release",
+    "productionRevision": "27a3c6b81f8d9a1abdde3a792db7861c4b95b875",
+    "scope": "Source lock correction only; application code and approved deployed ZIP unchanged.",
+    "nextAction": "Require final-head audit/regressions and guarded merge approval; default-main advisory/PR19 remains separate.",
+    "gate": "Any dependency audit finding remains blocking; no advisory suppression."
+  }]
+}

@@ -1,0 +1,189 @@
+--- a/.github/workflows/build-content.yml
++++ b/.github/workflows/build-content.yml
+@@ -217,10 +217,7 @@
+         default: ''
+ 
+ permissions:
+-  contents: write
+-  pages: write
+-  actions: read
+-  id-token: write
++  contents: read
+ 
+ concurrency:
+   group: dev-content-build
+@@ -228,6 +225,11 @@
+ 
+ jobs:
+   build:
++    permissions:
++      contents: write
++      pages: write
++      actions: read
++      id-token: write
+     if: github.repository == 'micklehamchurch/website' && github.ref == 'refs/heads/Dev' && (vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.prepare_only == true)) && inputs.recovery_run == ''
+     runs-on: ubuntu-latest
+     environment:
+@@ -235,12 +237,13 @@
+       url: ${{ steps.deployment.outputs.page_url }}
+     steps:
+       - name: Check out Dev
+-        uses: actions/checkout@v4
++        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           ref: ${{ github.sha }}
+           fetch-depth: 0
++          persist-credentials: false
+       - name: Set up Node.js
+-        uses: actions/setup-node@v4
++        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+         with:
+           node-version: 24
+       - name: Install project dependencies
+@@ -434,6 +437,7 @@
+         run: node build-favicon-references.cjs
+       - name: Commit generated website files
+         env:
++          GH_TOKEN: ${{ github.token }}
+           ARTIFACT_ENABLED: 'true'
+         run: |
+           git config user.name "github-actions[bot]"
+@@ -451,7 +455,24 @@
+             echo "Generated website files are already current."
+           else
+             git commit -m "Build Dev website content [skip pages]"
+-            git push origin HEAD:Dev
++            set +x
++            remote="$(git remote get-url origin)"
++            case "$remote" in
++              https://github.com/micklehamchurch/website|https://github.com/micklehamchurch/website.git) ;;
++              *) echo "Unexpected publishing destination" >&2; exit 1 ;;
++            esac
++            auth_helper="$(mktemp "$RUNNER_TEMP/church-askpass.XXXXXX")"
++            chmod 700 "$auth_helper"
++            trap 'rm -f -- "$auth_helper"' EXIT
++            cat > "$auth_helper" <<'ASKPASS'
++          #!/bin/sh
++          case "$1" in
++            *Username*) printf '%s\n' 'x-access-token' ;;
++            *Password*) printf '%s\n' "$GH_TOKEN" ;;
++            *) exit 1 ;;
++          esac
++          ASKPASS
++            GIT_ASKPASS="$auth_helper" GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c http.extraheader= push origin HEAD:Dev
+           fi
+       - name: Package and verify approved public output
+         env:
+@@ -464,7 +485,7 @@
+           node scripts/package-public-site.cjs verify "$RUNNER_TEMP/public-site" "$ORIGIN" "$BASE" > /dev/null
+           sha256sum "$RUNNER_TEMP/public-site.json" >> "$GITHUB_STEP_SUMMARY"
+           git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+-      - uses: actions/upload-pages-artifact@v3
++      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+         with:
+           path: ${{ runner.temp }}/public-site
+       - name: Verify uploaded artifact registration and current source
+@@ -480,7 +501,7 @@
+           done
+           exit 1
+       - name: Retain verified public recovery release before deployment
+-        uses: actions/upload-artifact@v6
++        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+         with:
+           name: public-pages-recovery
+           path: |
+@@ -488,7 +509,7 @@
+             ${{ runner.temp }}/public-site.json
+           retention-days: 14
+           if-no-files-found: error
+-      - uses: actions/deploy-pages@v4
++      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+         id: deployment
+         if: vars.PUBLIC_PAGES_ARTIFACT_ENABLED == 'true' && inputs.prepare_only != true
+ 
+@@ -506,7 +527,7 @@
+       name: github-pages
+       url: ${{ steps.deployment.outputs.page_url }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           ref: ${{ github.sha }}
+           persist-credentials: false
+@@ -540,7 +561,7 @@
+           node scripts/pages-target.cjs > "$RUNNER_TEMP/target"
+           source "$RUNNER_TEMP/target"
+           node scripts/verify-public-recovery.cjs "$RUNNER_TEMP/recovery/public-site" "$RUNNER_TEMP/recovery/public-site.json" "$MANIFEST_SHA256" "$origin" "$base"
+-      - uses: actions/upload-pages-artifact@v3
++      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+         with:
+           path: ${{ runner.temp }}/recovery/public-site
+       - name: Confirm recovery artifact registration
+@@ -554,5 +575,5 @@
+             sleep 5
+           done
+           exit 1
+-      - uses: actions/deploy-pages@v4
++      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+         id: deployment
+--- a/.github/workflows/deploy-azure-function.yml
++++ b/.github/workflows/deploy-azure-function.yml
+@@ -42,13 +42,13 @@
+           fi
+ 
+       - name: Check out Dev
+-        uses: actions/checkout@v5
++        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+         with:
+           ref: ${{ github.sha }}
+           persist-credentials: false
+ 
+       - name: Set up Node.js 24
+-        uses: actions/setup-node@v6
++        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+         with:
+           node-version: 24
+           cache: npm
+@@ -72,13 +72,13 @@
+       id-token: write
+     steps:
+       - name: Check out Dev
+-        uses: actions/checkout@v5
++        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+         with:
+           ref: ${{ github.sha }}
+           persist-credentials: false
+ 
+       - name: Set up Node.js 24 for the deployment package
+-        uses: actions/setup-node@v6
++        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+         with:
+           node-version: 24
+ 
+@@ -110,7 +110,7 @@
+           node azure-function/verify-package.js verified-admin-api "$DEPLOY_REVISION"
+ 
+       - name: Retain the verified source package
+-        uses: actions/upload-artifact@v6
++        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+         with:
+           name: admin-api-${{ github.sha }}
+           path: admin-api.zip
+@@ -130,7 +130,7 @@
+           PY
+ 
+       - name: Log in to Azure with GitHub OIDC
+-        uses: azure/login@v3
++        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
+         with:
+           client-id: ${{ vars.AZURE_CLIENT_ID }}
+           tenant-id: ${{ vars.AZURE_TENANT_ID }}
+@@ -148,7 +148,7 @@
+           fi
+ 
+       - name: Deploy only the Admin API Function App
+-        uses: Azure/functions-action@v1
++        uses: Azure/functions-action@c5060b3b8bb1ebbcb531abd00c822ecbaa8ea656 # v1
+         with:
+           app-name: stmichael-church-admin-api
+           package: azure-function

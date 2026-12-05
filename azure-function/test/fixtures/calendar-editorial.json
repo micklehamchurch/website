@@ -1,0 +1,16 @@
+{
+  "hiddenEventIds": [],
+  "overrides": [],
+  "events": [{
+    "id": "synthetic-api-calendar-event",
+    "title": "Synthetic API fixture only",
+    "start": "2027-01-05T10:00",
+    "end": "2027-01-05T11:00",
+    "timeZone": "Europe/London",
+    "location": "Synthetic venue",
+    "description": "Isolated regression fixture; never published",
+    "status": "published"
+  }],
+  "series": [],
+  "exceptions": []
+}

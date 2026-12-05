@@ -1,0 +1,29 @@
+rules:
+  - id: church-no-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Review dynamic JavaScript execution.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: church-no-disabled-tls
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: TLS certificate validation must remain enabled.
+    pattern-either:
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
+      - pattern: '$X = { ..., rejectUnauthorized: false, ... }'
+  - id: church-no-shell-option
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Review shell execution; prefer fixed executable and argument arrays.
+    pattern: '$F(..., { ..., shell: true, ... }, ...)'
+  - id: church-no-token-logging
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Do not log credential values.
+    patterns:
+      - pattern: console.$METHOD(..., $VALUE, ...)
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: '(?i)^(accessToken|refreshToken|clientSecret|privateKey|password)$'

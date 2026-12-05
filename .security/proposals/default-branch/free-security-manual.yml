@@ -1,0 +1,48 @@
+name: Manual free security review of Dev
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: manual-free-security-Dev
+  cancel-in-progress: true
+jobs:
+  security:
+    if: github.repository == 'micklehamchurch/website' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: Dev
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Record the reviewed source
+        run: git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - name: Install verified free security tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/security-tools"
+          node .security/install-tools.cjs "$RUNNER_TEMP/security-tools"
+          npm ci --prefix .security --ignore-scripts --no-fund
+          python -m pip install --disable-pip-version-check semgrep==1.188.0
+      - name: Validate fail-closed scanner contracts
+        run: node --test .security/report-policy.test.cjs .security/default-branch-proposal.test.cjs test/workflow-security-snapshot.test.cjs test/publishing-security-guards.test.cjs test/validation-action-pins.test.cjs
+      - name: Validate parser coverage
+        env:
+          SECURITY_TEST_TEMP: ${{ runner.temp }}/security-test
+          SEMGREP_SEND_METRICS: 'off'
+          SEMGREP_ENABLE_VERSION_CHECK: '0'
+        run: node --test .security/scan-coverage.test.cjs
+      - name: Run redacted security checks
+        env:
+          SECURITY_TOOLS_DIR: ${{ runner.temp }}/security-tools
+          SECURITY_REPORT_DIR: ${{ runner.temp }}/security-reports
+          SEMGREP_SEND_METRICS: 'off'
+          SEMGREP_ENABLE_VERSION_CHECK: '0'
+        run: node .security/check.cjs
