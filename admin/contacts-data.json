@@ -259,10 +259,32 @@
       "id": "funeral-coordinator",
       "section": "worship-life-events",
       "role": "Funeral Co-ordinator",
-      "name": "Carole Brough Fuller",
-      "phone": "07910 231603",
+      "name": "Catherine Diffey",
+      "phone": "07790 473167",
       "email": "funerals@micklehamchurch.org.uk",
-      "status": "published"
+      "status": "published",
+      "photoFraming": {
+        "zoom": 1.67,
+        "x": 77,
+        "y": 30
+      },
+      "photo": {
+        "variants": [
+          {
+            "src": "assets/images/contacts/profiles/photo-ff8f2c6a-bf6f-4958-80ed-86a85c32b233-400.webp",
+            "width": 267,
+            "height": 400,
+            "bytes": 7646
+          },
+          {
+            "src": "assets/images/contacts/profiles/photo-ff8f2c6a-bf6f-4958-80ed-86a85c32b233-800.webp",
+            "width": 533,
+            "height": 800,
+            "bytes": 25732
+          }
+        ],
+        "position": "top"
+      }
     },
     {
       "id": "church-flowers-coordinator",
