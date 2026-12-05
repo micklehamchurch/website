@@ -91,23 +91,23 @@
       "email": "cwc@micklehamchurch.org.uk",
       "status": "published",
       "photoFraming": {
-        "zoom": 1.91,
-        "x": 67,
-        "y": 38
+        "zoom": 2,
+        "x": 65,
+        "y": 34
       },
       "photo": {
         "variants": [
           {
-            "src": "assets/images/contacts/profiles/photo-a2261ee9-4713-4337-8c43-0be47661e16c-400.webp",
+            "src": "assets/images/contacts/profiles/photo-b8de9bc8-8a86-488f-b78c-d18d50aa733b-400.webp",
             "width": 267,
             "height": 400,
-            "bytes": 9088
+            "bytes": 8912
           },
           {
-            "src": "assets/images/contacts/profiles/photo-a2261ee9-4713-4337-8c43-0be47661e16c-800.webp",
+            "src": "assets/images/contacts/profiles/photo-b8de9bc8-8a86-488f-b78c-d18d50aa733b-800.webp",
             "width": 533,
             "height": 800,
-            "bytes": 38138
+            "bytes": 37090
           }
         ],
         "position": "top"
