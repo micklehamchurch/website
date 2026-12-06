@@ -6,16 +6,16 @@
     "selection": "editorial-services-playlist"
   },
   "video": {
-    "id": "cfP1e1gwnrA",
-    "title": "Advent and Open Doors 29th November 2026",
-    "publishedAt": "2026-11-29T11:56:50.000Z"
+    "id": "_AnkQt4w5B4",
+    "title": "Christingle 6th December 2026",
+    "publishedAt": "2026-12-06T13:26:47.000Z"
   },
   "thumbnail": {
-    "path": "assets/images/sunday-services/cfP1e1gwnrA.webp",
+    "path": "assets/images/sunday-services/_AnkQt4w5B4.webp",
     "width": 960,
     "height": 540,
-    "bytes": 46086
+    "bytes": 59366
   },
-  "checkedAt": "2026-11-29T12:15:01.965Z",
+  "checkedAt": "2026-12-06T13:45:02.230Z",
   "verifiedBy": "azure-timer"
 }
