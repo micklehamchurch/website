@@ -675,6 +675,18 @@
       "homeService": true
     },
     {
+      "id": "google-47f329996a4fa05ea7d6518cd9696495",
+      "title": "Compline in Church",
+      "start": "2028-12-05T19:00",
+      "end": "2028-12-05T20:00",
+      "allDay": false,
+      "location": "",
+      "description": "",
+      "timeZone": "Europe/London",
+      "status": "published",
+      "homeService": false
+    },
+    {
       "id": "google-4903bd2e908ae077b994830517c68fa0",
       "title": "Holy Communion",
       "start": "2028-04-02T10:00",
@@ -1015,18 +1027,6 @@
       "title": "Compline in Church",
       "start": "2027-08-17T19:00",
       "end": "2027-08-17T19:30",
-      "allDay": false,
-      "location": "",
-      "description": "",
-      "timeZone": "Europe/London",
-      "status": "published",
-      "homeService": false
-    },
-    {
-      "id": "google-6a09d47acc4e0285790cf17803bce4a8",
-      "title": "MCS rehearsal in church",
-      "start": "2026-11-05T20:00",
-      "end": "2026-11-05T22:00",
       "allDay": false,
       "location": "",
       "description": "",
